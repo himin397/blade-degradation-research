@@ -1,6 +1,6 @@
 # Paper 3: 風車ブレード劣化予測に向けた画像・SCADA・空力シミュレーション統合パイプラインの設計とギャップ分析
 
-**ステータス**: v5.11（v5.7 = Paper 1 案a 連動（test mAP@0.5 = 0.56、3箇所）＋ §7.3 決定論的可視化の将来拡張 → v5.8 = IEC 61400-28/LifeWind 引用追加（§1.1・参考文献 [29]、himinさん承認 2026-07-09。原文に忠実に「二大重点項目の一つ」と較正） → v5.9 = 機械的修正（表番号を出現順に付け直し・実装パス・参考文献 [8]・改訂履歴の整理。himinさん指示 2026-11-16） → v5.10 = 全文点検の未適用項目の書き直し（接続テストの数値・機序・融合仕様と検証構想・最小データ要件・w_V/w_TI・部位重み・否定形の引用・§7.1。himinさん指示 2026-11-17） → v5.11 = Paper 2 v10.6 の DEL の出し直しに合わせた整合（§3.2・§4.2・§6.2。himinさん指示 2026-11-17・手番台帳 B-005））
+**ステータス**: v5.12（v5.7 = Paper 1 案a 連動（test mAP@0.5 = 0.56、3箇所）＋ §7.3 決定論的可視化の将来拡張 → v5.8 = IEC 61400-28/LifeWind 引用追加（§1.1・参考文献 [29]、himinさん承認 2026-07-09。原文に忠実に「二大重点項目の一つ」と較正） → v5.9 = 機械的修正（表番号を出現順に付け直し・実装パス・参考文献 [8]・改訂履歴の整理。himinさん指示 2026-11-16） → v5.10 = 全文点検の未適用項目の書き直し（接続テストの数値・機序・融合仕様と検証構想・最小データ要件・w_V/w_TI・部位重み・否定形の引用・§7.1。himinさん指示 2026-11-17） → v5.11 = Paper 2 v10.6 の DEL の出し直しに合わせた整合（§3.2・§4.2・§6.2。himinさん指示 2026-11-17・手番台帳 B-005） → v5.12 = 試作のコードを本稿の仕様に合わせた改修の反映（§3.2・§4.2・§4.4・§5・§6.1・図。himinさん指示 2026-11-17・手番台帳 B-007））
 **最終更新**: 2026-11-17
 
 ---
@@ -57,7 +57,7 @@ References
 
 風車ブレードの劣化予測には、表面損傷の画像情報、運転荷重履歴、および物理モデルによる較正を統合するアプローチが必要とされている [9][11][12]。しかし、著者らの知る範囲では、これら複数モダリティの情報を具体的なI/O仕様で接続する設計論は十分に確立されていない。本研究では、公開データを用いた先行研究（画像損傷検出: Paper 1、疲労荷重推定基盤: Paper 2）の成果を部品として、3モダリティを接続する統合パイプラインのアーキテクチャとI/O仕様を設計した。
 
-パイプラインは、画像由来の部位別リスクスコア（画像の行帯ごとのスコアで、Tip/Mid/Root と仮称する。スパン位置との対応は未検証）と、OpenFASTで作成したDELマトリクス（風速×TI）を用いてSCADAの風況から推定した月次疲労等価荷重（DEL: Damage Equivalent Load）を入力とし、タービン別・年月別の統合リスクスコアを出力する。統合リスクスコアは特定の事象の発生確率ではなく、相対的な優先度の指標として定義する。合成データによるI/O接続テスト（正常系のみ）でデータフローが動くことを確認したが、これはパイプライン動作の確認であり、予測性能や変数間の関係の検証ではない。また、Module B が推定する翼根の疲労荷重と Module A が検出する表面損傷の進行とを結びつける機序は確立しておらず、本研究では検証すべき仮説として扱う。
+パイプラインは、画像由来の部位別リスクスコア（画像の行帯ごとのスコアで、Tip/Mid/Root と仮称する。スパン位置との対応は未検証）と、OpenFASTで作成したDELマトリクス（風速×TI）を用いてSCADAの風況から推定した月次疲労等価荷重（DEL: Damage Equivalent Load）を入力とし、タービン別・年月別の統合リスクスコアを出力する。統合リスクスコアは特定の事象の発生確率ではなく、相対的な優先度の指標として定義する。合成データによるI/O接続テスト（正常系と、欠損月・キーの重複などの壊す入力）でデータフローが動くことを確認したが、これはパイプライン動作の確認であり、予測性能や変数間の関係の検証ではない。また、Module B が推定する翼根の疲労荷重と Module A が検出する表面損傷の進行とを結びつける機序は確立しておらず、本研究では検証すべき仮説として扱う。
 
 画像データ（DTU/Nordtank）とSCADAデータ（Penmanshiel/MM82）は異なるタービン・異なるサイトであり、同一タービン上での統合検証は未達である。本研究の主たる価値は、統合パイプラインの設計図、真の統合に必要なデータ要件の明確化、および修士・博士研究への段階的ロードマップの提示にある。
 
@@ -131,7 +131,7 @@ Paper 1では、DTU公開画像のアノテーション付き301枚にYOLOv8n＋
 
 ### 3.2 Fatigue Load Estimation Framework (Paper 2)
 
-Paper 2では、NREL 5MWからSenvion MM82への幾何スケーリングと、Penmanshiel公開SCADAの10分値の風速標準偏差を用いたTI直接計測を組み合わせ、月次・年次DEL推定基盤を構築した。DELの対象は翼根フラップ方向曲げモーメントである。統合パイプラインへの出力は月次DEL推定値（kN·m）であり、タービンID × 年月の粒度を持つ。疲労リスクスコア（0–1正規化）は、この月次DELから算出する仕様である（§4.2 Table 3 †4）。なお、Paper 2 の出力ファイル（`phase3_scada/penmanshiel_monthly_del_v2.csv`）にある同名の列 `fatigue_risk_score` は、月平均風速とTI中央値をタービンごとに min-max 正規化して w_V・w_TI で重み付けした別の量であり、この仕様の値ではない。既知の制約として次がある（詳細はPaper 2）。(i) MM82代理モデルはNREL 5MWの幾何縮小であり、スケーリング検証は実装の内部の一貫性の確認で、実機MM82との照合は行っていない。(ii) DLC 1.2単独での推定である。なお、DELのkN·m値は1 Hz等価DEL（解析時間 540 s）として算出されている（Paper 2 §3.4）。
+Paper 2では、NREL 5MWからSenvion MM82への幾何スケーリングと、Penmanshiel公開SCADAの10分値の風速標準偏差を用いたTI直接計測を組み合わせ、月次・年次DEL推定基盤を構築した。DELの対象は翼根フラップ方向曲げモーメントである。統合パイプラインへの出力は月次DEL推定値（kN·m）であり、タービンID × 年月の粒度を持つ。疲労リスクスコア（0–1正規化）は、この月次DELから算出する仕様である（§4.2 Table 3 †4）。Paper 2 の出力ファイル（`phase3_scada/penmanshiel_monthly_del_v2.csv`、2020年・5タービン）の `fatigue_risk_score` 列は、この仕様どおり、同じファイルの全タービン・全月の DEL_est_kNm を min-max 正規化した値である。同じファイルの `wind_proxy_score` 列は、月平均風速とTI中央値をタービンごとに min-max 正規化して w_V・w_TI で重み付けした別の量で、DEL の計算には入らない。<!-- 作業メモ（2026-11-17）: この日の改修まで、出力ファイルは風況ベースの量を `fatigue_risk_score` という名前で出していた（N-9）。改修で `wind_proxy_score` に改名し、`fatigue_risk_score` を DEL の min-max 正規化にした（`penmanshiel_del_perrecord.py`・`phase3_penmanshiel.py`）。DEL の値は変えていない。 -->既知の制約として次がある（詳細はPaper 2）。(i) MM82代理モデルはNREL 5MWの幾何縮小であり、スケーリング検証は実装の内部の一貫性の確認で、実機MM82との照合は行っていない。(ii) DLC 1.2単独での推定である。なお、DELのkN·m値は1 Hz等価DEL（解析時間 540 s）として算出されている（Paper 2 §3.4）。
 
 ### 3.3 Physical Calibration via OpenFAST
 
@@ -156,7 +156,7 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
   per inspection date)  │  ● Row-band scoring (Tip/Mid/Root*) │
                         │  [STATUS: Implemented — Paper 1]     │
                         │  ● image_risk_total → image_risk_norm│
-                        │  [STATUS: spec only, not implemented]│
+                        │  [STATUS: prototype, synthetic input]│
                         └──────────────┬───────────────────────┘
                                        │
                                        │  merge on [turbine_id, year_month]
@@ -178,8 +178,8 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
   Maintenance records ─▶│  Module C: Integration & Risk        │
   (for future α/β       │  ● Linear fusion (α=β=0.5, default) │
   calibration)          │  ● integrated_risk_norm (0–1)        │
-                        │  [STATUS: prototype ran on synthetic │
-                        │   data; normal cases only]           │
+                        │  [STATUS: prototype on synthetic     │
+                        │   data; error-input tests in §5]     │
                         └──────────────┬───────────────────────┘
                                        │
                                        ▼
@@ -191,7 +191,7 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
                           [STATUS: α/β NOT YET calibrated]
 ```
 
-\* Tip/Mid/Root は画像の行帯の仮称で、スパン位置との対応は未検証（§3.1）。`image_risk_total`・`image_risk_norm` は本論文の仕様で、現行の試作は旧式の加重和を実装している（§4.2 †2、§4.4）。
+\* Tip/Mid/Root は画像の行帯の仮称で、スパン位置との対応は未検証（§3.1）。`image_risk_total`・`image_risk_norm` は本論文の仕様で、試作（`fusion_pipeline.py`）は合成の部位スコアを入力としてこの仕様を実装している。Paper 1 の出力には適用していない（§4.2 †2、§4.4、§5）。
 
 **Table 1: Current State vs Target State**
 
@@ -199,8 +199,8 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
 |---|---|---|---|
 | **Module A** | YOLOv8n trained on DTU/Nordtank images; cross-sectional scores only (1 time point); span ranking not consistent with ground-truth labels (Paper 1) | Same-turbine multi-temporal scores (turbine_id × year_month) | Same-turbine inspection images needed |
 | **Module B** | DEL matrix for MM82 proxy; Penmanshiel monthly DEL estimated (Paper 2). The prototype connection test used an earlier single-turbine Kaggle series (§5) | DEL estimation for the same turbine as Module A | Same-turbine SCADA needed |
-| **Module C** | I/O schema defined; prototype ran on synthetic data (normal cases only) | Weighted fusion with calibrated α/β on real data | Maintenance records needed for α/β calibration |
-| **Merge point** | Not executed with real data (different turbines in Modules A and B); prototype key is month only | Inner join on [turbine_id, year_month] with matched data | **Critical**: same-turbine data acquisition |
+| **Module C** | I/O schema defined; prototype implements the schema and ran on synthetic data (normal cases and error-input tests, §5) | Weighted fusion with calibrated α/β on real data | Maintenance records needed for α/β calibration |
+| **Merge point** | Not executed with real data (different turbines in Modules A and B); prototype joins synthetic data on [turbine_id, year_month] | Inner join on [turbine_id, year_month] with matched data | **Critical**: same-turbine data acquisition |
 | **Calibration** | DEL matrix from OpenFAST (Paper 2); w_V/w_TI not used in the DEL path; α/β at equal-weight defaults | α/β calibrated via maintenance outcome regression | Maintenance records + sufficient sample size |
 
 ### 4.1.1 Design Rationale: Why a Linear Modular Pipeline?
@@ -223,11 +223,11 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
 | image_risk_total | float | 合計 | tip + mid + root †2 |
 | image_risk_norm | float | 0–1正規化 | image_risk_total の全タービン・全年月横断の min-max 正規化 †3 |
 
-> †1 **将来仕様**: 現状のPaper 1はDTU横断的画像データから単一時点のスコアのみを生成する。`year_month`カラムによる時系列は、同一タービンに対する定期点検データの蓄積後に実現される将来仕様である。結合キーに年を含めるのは、複数年のデータで同じ月が衝突しないためである。現行の試作（`fusion_pipeline.py`）は `month`（1–12）だけをキーにしており、単年の合成データでしか成り立たない。
+> †1 **将来仕様**: 現状のPaper 1はDTU横断的画像データから単一時点のスコアのみを生成する。`year_month`カラムによる時系列は、同一タービンに対する定期点検データの蓄積後に実現される将来仕様である。結合キーに年を含めるのは、複数年のデータで同じ月が衝突しないためである。試作（`fusion_pipeline.py`）も `[turbine_id, year_month]` をキーにしている。試作の年（2018）は、Module B の試作入力の元データの収録年に合わせた、合成データ上のラベルである。
 >
-> †2 **部位重みの扱い**: Paper 1 §3.4 の部位スコアは、部位重み（Tip:Mid:Root = 3:2:1、practitioner-informed priors）を掛けた後の値である。合成では追加の重みを掛けない。現行の試作は旧仕様の式 (tip×3 + mid×2 + root×1)/6 を実装しており、Paper 1 の部位スコアをそのまま入力すると部位重みが二重に掛かる（試作の Module A は合成値で、Paper 1 の出力ではない）。部位重みのデータ駆動の較正は未実施である。
+> †2 **部位重みの扱い**: Paper 1 §3.4 の部位スコアは、部位重み（Tip:Mid:Root = 3:2:1、practitioner-informed priors）を掛けた後の値である。合成では追加の重みを掛けない。試作もこの合計（tip + mid + root）を実装している（試作の Module A は合成値で、Paper 1 の出力ではない）。部位重みのデータ駆動の較正は未実施である。
 >
-> †3 **尺度の整合**: Paper 1 の部位スコアは検出数・画像数に依存する累積値で上限が無い。一方、`fatigue_risk_score` は 0–1 に正規化されている。α・βの意味が尺度に左右されないよう、画像側も同じ範囲で正規化してから統合する（正規化の方法は Table 3 †4 と同じ min-max を暫定とする）。現行の試作は正規化していない画像スコア（合成データで 0.15–1.08）と 0–1 の疲労スコアをそのまま足している。
+> †3 **尺度の整合**: Paper 1 の部位スコアは検出数・画像数に依存する累積値で上限が無い。一方、`fatigue_risk_score` は 0–1 に正規化されている。α・βの意味が尺度に左右されないよう、画像側も同じ範囲で正規化してから統合する（正規化の方法は Table 3 †4 と同じ min-max を暫定とする）。試作も画像側を min-max 正規化してから統合している（合成データの `image_risk_total` は 0.40–2.61）。
 
 **Table 3: Module B Output Schema**
 
@@ -238,7 +238,7 @@ DATA SOURCES                    PIPELINE MODULES                         OUTPUT
 | DEL_est_kNm | float | Paper 2 §3.7 | 月次DEL推定値（kN·m、翼根フラップ方向） |
 | fatigue_risk_score | float | 0–1正規化 | DELの全タービン横断正規化 †4 |
 
-> †4 **正規化方法**: `fatigue_risk_score` はmin-max正規化を採用する（全タービン・全年月の DEL_est_kNm の最小値を0、最大値を1にスケーリング）。min-max 正規化の結果は、DEL の kN·m 値の全体に共通の倍率を掛けても変わらない。この仕様の値はまだ実データでは算出していない：Paper 2 の出力ファイルにある同名の列は、月平均風速とTI中央値のタービン内 min-max 正規化値を w_V・w_TI で重み付けした量（`penmanshiel_del_perrecord.py:127-131`）で、DEL の大小と順序が一致しない月がある（例：T01 2020年の5月と10月）。実データに適用する際は DEL_est_kNm から計算し直す。この正規化は同一サイト内のタービン間相対比較を前提としており、異なるサイト間での比較にはサイト固有のスケーリングファクターが必要となる。パーセンタイル正規化やZスコア正規化は将来の代替案として検討対象である。
+> †4 **正規化方法**: `fatigue_risk_score` はmin-max正規化を採用する（全タービン・全年月の DEL_est_kNm の最小値を0、最大値を1にスケーリング）。min-max 正規化の結果は、DEL の kN·m 値の全体に共通の倍率を掛けても変わらない。Paper 2 の出力ファイル（`penmanshiel_monthly_del_v2.csv`、2020年・5タービン・60タービン月）の `fatigue_risk_score` 列は、この式で算出している。同じファイルの `wind_proxy_score` 列（月平均風速とTI中央値のタービン内 min-max 正規化値を w_V・w_TI で重み付けした量。`penmanshiel_del_perrecord.py`）は別の量で、DEL の大小と順序が一致しない月がある（例：T01 2020年の5月と10月。60タービン月での DEL との Spearman 順位相関は 0.94）。統合の入力には `fatigue_risk_score` を使う。この正規化は同一サイト内のタービン間相対比較を前提としており、異なるサイト間での比較にはサイト固有のスケーリングファクターが必要となる。パーセンタイル正規化やZスコア正規化は将来の代替案として検討対象である。
 
 **Table 4: Module C Output Schema**
 
@@ -287,7 +287,7 @@ w_V/w_TIは同一物理量（風況パラメータ）間の相対重要度であ
 |---|---|---|---|
 | Module A: Image scoring | Paper 1で完了 | `phase1_image_risk_score/` | DTUデータのみ |
 | Module B: DEL estimation | Paper 2で完了 | `phase3_scada/`, `phase5_openfast_shm/` | Penmanshielのみ |
-| Module C: Fusion pipeline | 試作（旧仕様） | `phase4_fusion/fusion_pipeline.py` | 合成データ・正常系のみで動作確認。結合キーは `month` のみ、画像側の合成は旧式（部位重みの再適用・正規化なし）で、本論文 §4.2 の仕様との差は未反映 |
+| Module C: Fusion pipeline | 試作（§4.2・§4.3 の仕様を実装） | `phase4_fusion/fusion_pipeline.py` | 合成データで動作確認。結合キーは `[turbine_id, year_month]`、画像側は合計と min-max 正規化。正常系に加えて、壊す入力（キーの重複・片側に無い年月やID・複数年・欠損・列の欠落など）の試験を実施（§5）。実データの入力は未接続 |
 | α/β calibration | **未着手** | — | 補修記録が必要 |
 | Same-turbine validation | **未着手** | — | 同一タービンデータが必要 |
 
@@ -295,9 +295,9 @@ w_V/w_TIは同一物理量（風況パラメータ）間の相対重要度であ
 
 ## 5. I/O Connection Test (Synthetic Data)
 
-同一タービンのデータが存在しないため、試作（`phase4_fusion/fusion_pipeline.py`）で合成データによるI/O接続テストを実施した。試作は §4.2 の仕様より前の版で、結合キーは `month`（1–12）、画像側の合成は旧式 (tip×3 + mid×2 + root×1)/6 である。入力は次のとおりである。
+同一タービンのデータが存在しないため、試作（`phase4_fusion/fusion_pipeline.py`）で合成データによるI/O接続テストを実施した。試作は §4.2・§4.3 の仕様（結合キー `[turbine_id, year_month]`、`image_risk_total` と `image_risk_norm`、DEL の min-max 正規化、線形結合）を実装している。年（2018）は Module B の試作入力の元データの収録年に合わせた、合成データ上のラベルである。入力は次のとおりである。
 
-- **Module A**: 5タービン × 12ヶ月の合成リスクスコア（seed=42）。各月の部位スコアは、季節項 0.3 sin((month − 3)π/6) + 0.5 に部位ごとの係数を掛けた値を平均とする正規乱数である。季節項を入れているため、純粋な乱数ではない。
+- **Module A**: 5タービン × 12ヶ月の合成リスクスコア（seed=42）。各月の部位スコアは、季節項 0.3 sin((month − 3)π/6) + 0.5 に部位ごとの係数を掛けた値を平均とする正規乱数である。季節項を入れているため、純粋な乱数ではない。3つの部位スコアの合計を `image_risk_total`（0.40–2.61）、その min-max 正規化を `image_risk_norm` とした。
 - **Module B**: Paper 2 の Penmanshiel/MM82 の出力ではなく、初期段階の公開 SCADA（Kaggle 公開の1台分・12ヶ月）の月平均風速とTIから、NREL 5MW の DEL マトリクス（6シード平均。TI の格子を 0.02 まで延長した版）の補間で求めた月次 DEL である。このTIは、Paper 2 で乱流の推定値ではない可能性を指摘したビン法の値（約0.03–0.04）である。この1台分の系列を5タービンに複製し、タービンごとに一様乱数（DEL に 0.85–1.15 倍）を掛け、全体で 0–1 に正規化して `fatigue_risk_score` とした。
 - **Module C**: 等重み（α = β = 0.5）。
 
@@ -305,15 +305,23 @@ w_V/w_TIは同一物理量（風況パラメータ）間の相対重要度であ
 
 | Test Item | Result | Pass/Fail |
 |---|---|---|
-| **型整合性**: Module A出力 → Module C入力の型一致 | 全カラムの型が試作の定義通り（str, int, float） | Pass |
-| **マージ正常動作**: inner join on [turbine_id, month] | 60行入力 → 60行出力（行数保存） | Pass |
+| **型整合性**: 出力の列と型が Table 2〜4 と一致 | 13列。turbine_id・year_month は str、ほかは float | Pass |
+| **マージ正常動作**: inner join on [turbine_id, year_month] | 60行入力 → 60行出力（行数保存） | Pass |
 | **NULL処理**: マージ後の欠損値 | 欠損値なし（合成データのため） | Pass |
-| **出力範囲**: integrated_risk_norm の値域 | [0, 1]。min-max 正規化のため定義上この範囲になり、計算が実行されたことの確認にとどまる | Pass |
-| **重み反映**: α=β=0.5 でのfusion計算 | image_risk × 0.5 + fatigue_risk × 0.5 と一致 | Pass |
-| **欠損月**: 一方のモジュールに無い月 | — | 未試験 |
-| **キーの重複**: 同じ [turbine_id, month] が複数行 | — | 未試験 |
-| **タービンIDの不一致**: 一方にしか無いID | — | 未試験 |
-| **複数年**: 同じ月が異なる年に出る入力 | — | 未試験（試作のキーでは衝突する） |
+| **出力範囲**: image_risk_norm・fatigue_risk_score・integrated_risk_norm の値域 | [0, 1]。min-max 正規化のため定義上この範囲になり、計算が実行されたことの確認にとどまる | Pass |
+| **式の照合**: 合計・3種類の min-max 正規化・重み付き和（α=β=0.5 と α=0.9・β=0.1） | 実装とは別に書いた再計算と差 1e-12 以内で一致。手計算の例（α=0.75・β=0.25）とも一致 | Pass |
+| **欠損月**: 一方のモジュールに無い月（2か月分を片側から除く） | 50行出力（10行を除外）、欠損値なし | Pass |
+| **キーの重複**: 同じ [turbine_id, year_month] が複数行（画像側・SCADA側） | エラーで停止 | Pass |
+| **タービンIDの不一致**: 一方にしか無いID | 共通の4台分の48行だけを出力、欠損値なし | Pass |
+| **複数年**: 同じ月が異なる年に出る入力（2年分・各60行） | 120行出力。同じ年どうしだけが結合 | Pass |
+| **正規化できない入力（正規化の関数）**: 全て同じ値、1行だけ、行が無い、欠損、無限大、桁あふれする大きさの値、数値でない列 | エラーで停止（0 や欠損値を黙って返さない）。Penmanshiel 側の出力（Table 3 †4）も同じ関数を通る | Pass |
+| **正規化できない入力（各モジュールの入力）**: Module A の入力が1行だけ、主経路の入力ファイルの DEL が全て 0 | エラーで停止 | Pass |
+| **主経路の元の入力が同値・1行**: 入力ファイルの DEL が全て同じ正の値（500）、または1行だけ | 停止しない（60行・5行を出力）。主経路は5タービンへの複製と乱数の後に正規化するため、値が散って正規化が通る | 設計どおり（試作の複製による。実データの経路には当てはまらない） |
+| **値の検査**: 負・欠損・無限大・数値でない部位スコアや DEL、0–1 の外にある正規化済みの入力、負・非有限の α・β、α＋β＝0 | エラーで停止 | Pass |
+| **キーの検査**: タービンIDの欠損・空文字・前後の空白・文字列でない値、YYYY-MM でない年月（"2018-1"、末尾の改行、pandas の Period 型）、整数でない月 | エラーで停止（値を黙って直さない）。IDの大文字と小文字は同一視せず、結合しない | Pass |
+| **形式の誤り**: 必要な列の欠落、共通の年月が無い | エラーで停止 | Pass |
+| **予備経路**: DELの入力ファイルが無く、予備の入力（試験専用のファイル）がある場合 | 60行出力。DELは欠損、疲労スコアは実装とは別に書いた再計算と一致。経路の表示は「予備経路」で、図の横軸も DEL の正規化とは表示しない | Pass |
+| **完全合成の経路**: どちらの入力ファイルも無い場合 | 60行出力。経路の表示は「完全合成」で予備経路と区別できる。スコアは全行の min-max 正規化で 0–1 | Pass |
 
 > **補足**: 画像側は合成値、疲労側は1台分の月次系列を複製して乱数を掛けたもので、60行は独立な60観測ではない。したがって両スコアの相関値は、変数間の関係や予測性能の証拠にならないため、本論文では報告しない。
 
@@ -321,10 +329,13 @@ w_V/w_TIは同一物理量（風況パラメータ）間の相対重要度であ
 旧版は Table 5 に出力範囲 min=0.12・max=0.89、補足に Pearson r = 0.256・Spearman r = 0.212 を記載していた。
 r = 0.256（p = 0.048）・Spearman 0.212（p = 0.104）は、重みを較正する前の予備経路（Kaggle 由来の定格風速超えの時間とビン法TIの等重み 0.5/0.5）での古い実行の値で、小数3桁まで再現した。現行コードでは主経路（Phase 3b）r = −0.412、予備経路（0.74/0.26）r = −0.176、完全合成 r = +0.192。
 min 0.12・max 0.89 はどの経路でも再現しない（integrated_risk は 0.16–0.87、integrated_risk_norm は定義上 0–1）。
-再計算：tools/reference_audit/scripts_2026-11-16/c4_fusion_rerun.py、記録：tools/reference_audit/paper123_review_2026-11-16.md -->
+再計算：tools/reference_audit/scripts_2026-11-16/c4_fusion_rerun.py、記録：tools/reference_audit/paper123_review_2026-11-16.md
+2026-11-17 の改修（試作を §4.2・§4.3 の仕様に合わせた）後の主経路では、image_risk_norm と fatigue_risk_score の間で Pearson r = −0.430・Spearman −0.456、integrated_risk は 0.11–0.88（いずれも合成データ。本文には載せない）。部位スコア・DEL の値は改修の前後で同じ。c4_fusion_rerun.py は改修前の列名（month・image_risk_composite）を前提にしており、改修後のコードには使えない。
+改修後の照合：tools/reference_audit/scripts_2026-11-16/n10_rerun_check.py、壊す入力の試験：同 n10_fusion_break_tests.py（108件中108件通過、2026-11-17。Codex レビュー2回の指摘を受けて、入力の検査と試験を足した版。2回目の指摘への修正＝小さい整数型の桁あふれ・複素数の拒否は Codex 未確認）
+疲労側の経路（主経路・予備経路・完全合成）は、出力の表の属性（attrs["fatigue_path"]）と図・コンソールの表示に出る。出力 CSV の列は Table 2〜4 のままで、経路の列は持たない。 -->
 
 
-本テストの意義は「I/Oスキーマの整合性」「マージロジックの正常系での動作」の確認に限定される。欠損・重複・不一致・複数年の入力は試していない。実データによる統合検証は、同一タービンのデータ取得後に初めて可能となる。
+本テストの意義は「I/Oスキーマの整合性」と「マージ・正規化・統合のロジックの動作」の確認に限定される。欠損月・キーの重複・IDの不一致・複数年・正規化できない入力・範囲外の値・形式の違うキー・実数でない数値型は、合成データを加工した入力で試した（`tools/reference_audit/scripts_2026-11-16/n10_fusion_break_tests.py`。108件の試験をすべて通過、2026-11-17）。受け付ける数値は実数の整数型・浮動小数型で、計算は浮動小数にそろえてから行う。「全て同じ値・1行だけで停止する」のは正規化の対象についてであり、主経路の元の入力ファイルには当てはまらない（Table 5）。これらは合成データでの試験であり、実データで起きる欠損や不整合のパターンは確認していない。実データによる統合検証は、同一タービンのデータ取得後に初めて可能となる。
 
 ---
 
@@ -336,7 +347,7 @@ min 0.12・max 0.89 はどの経路でも再現しない（integrated_risk は 0
 |---|---|---|
 | 画像損傷検出 | 自動検出 + 画像の行帯ごとのリスクスコア（Tip/Mid/Root と仮称。スパン位置との対応は未検証） | Paper 1: test mAP@0.5 = 0.56 |
 | 疲労荷重推定 | MM82 DELマトリクス + サイト月次DEL | Paper 2: 240 MM82 cases（8V × 5TI × 6シード）。スケーリング検証は内部の一貫性の確認 |
-| I/O仕様 | 統合パイプラインのI/O仕様定義 + 試作での合成データによる接続テスト | Phase 4: 合成データ・正常系でのデータフローの動作確認 |
+| I/O仕様 | 統合パイプラインのI/O仕様定義 + 試作での合成データによる接続テスト | Phase 4: 合成データでのデータフローの動作確認（正常系と壊す入力の試験） |
 | データ要件 | 真の統合に必要な条件の明確化 | 本論文 §6.3 |
 
 ### 6.2 What Remains Unresolved
@@ -569,3 +580,4 @@ min 0.12・max 0.89 はどの経路でも再現しない（integrated_risk は 0
 | v5.9 | 2026-11-16 | **機械的修正（全文点検 `tools/reference_audit/paper123_review_2026-11-16.md` のうち結論の強さに関わらない項目。himinさん指示）**: (1) 表番号を出現順に付け直し（旧 Table 5 Current vs Target → Table 1、旧 Table 1/2/3 Module A/B/C スキーマ → Table 2/3/4、旧 Table 4 接続テスト → Table 5。Table 6 は変更なし）。§3.1 の参照を「Table 2（Module A）」に更新。上の行の改訂履歴中の表番号は当時の番号のまま。(2) §4.4 の実装パス `phase1_damage_detection/` → `phase1_image_risk_score/`（実在するフォルダ名）。(3) 参考文献 [8] を Paper 2 [10] と同じ書誌（実物表紙どおり）に統一。(4) 改訂履歴の v5.5 行を時系列の位置へ移動し、欠けていた v5.8 行を補記。**未適用**（himinさん の採否待ち）：翼根 DEL と表面損傷の機序、融合仕様と検証構想の不一致、最小データ要件の食い違い、w_V/w_TI の記述、部位重みの二重適用、Table 5（旧 Table 4）の数値（現在の `phase4_fusion/fusion_results.csv` からは r = −0.412、出力範囲 0〜1 で、本文の r = 0.256・min 0.12/max 0.89 を再現できない）、§7.1 の自社データ交渉、§2.2 の「3モダリティ」と気象、否定形の引用文脈 |
 | v5.10 | 2026-11-17 | **全文点検の未適用項目の書き直し（`tools/reference_audit/paper123_review_2026-11-16.md` の P3-1〜P3-7・N-1 と一覧1 #7。himinさん指示「原稿の書き直し」2026-11-17）**: (1) **接続テスト（N-1・P3-6・#7）**：§5 の Pearson r = 0.256・Spearman 0.212・min 0.12/max 0.89 を本文から外し、HTML コメントに旧値と再計算結果を残した（r・Spearman は重み較正前の予備経路・等重みの古い実行の値で現行出力から再現せず、min/max はどの経路でも再現しない。`c4_fusion_rerun.py`）。入力の記述を実装どおりに訂正（Module A は季節項＋正規乱数、`fusion_pipeline.py:64-73`。Module B は Paper 2 の出力ではなく Kaggle 公開の1台分・12ヶ月を NREL 5MW の延長 DEL マトリクスで補間した月次 DEL を5台に複製し乱数を掛けたもの、`fusion_pipeline.py:105-127`・`phase3b_del_lookup.py`・`del_matrix_ms_extended.csv` の V10/TI14 = 7,155.5）。出力範囲は定義上 0–1 であることを明記し、欠損月・キー重複・ID 不一致・複数年を「未試験」の行として追加。§4.4・アーキテクチャ図・Table 1・§6.1 の「I/O仕様検証済み」を「試作・合成データ・正常系のみ」に修正。(2) **機序（P3-1）**：Abstract・§2.2・§6.2 ギャップ表（新しい行）・依存関係・まだ言えないこと #8 に、翼根フラップ DEL と表面損傷をつなぐ機序が示されていないこと、文献 [27][28] が挙げる駆動要因（翼端速度・降雨・粒子。A11a・A11d 読解ノートの範囲）とは異なることを記載し、検証すべき仮説として扱った。(3) **融合仕様と検証構想（P3-2）**：§4.3 に「リスク」の定義（特定事象の確率ではない相対的な優先度の指標）と、水準モデル（仕様）と変化量モデル（検証構想）の区別・区間集約層の必要性を追記。結合キーを `[turbine_id, year_month]` に変更し、試作は `month` のみで単年の合成データでしか成り立たないことを注記。(4) **最小データ要件（P3-3）**：Table 6 の「3時点以上」と本文の「2時点」の食い違いを解消し、パイプラインを動かす最小（1タービン × 2時点、事例研究）と統計的比較に要る設計（独立な複数タービン・補修事例、必要数は未定）に分けた（§6.3・§7.2・Conclusion 3・研究計画書要約・まだ言えないこと #10）。(5) **w_V/w_TI（P3-4）**：§3.3・§4.3・図・Table 1・Conclusion 1 で、DEL の経路はマトリクスの補間で重みは予備経路の固定値 0.74/0.26 にしか使われないことを明記（`fusion_pipeline.py:139-143`、`phase3b_del_lookup.py:176-179` の重みは融合で未使用）。Paper 2 の重みは同じ条件の値（NREL 0.740/0.260・MM82 0.725/0.275）で記載し、R² 0.943 の記載を外した。(6) **画像スコア（P3-5）**：Module A の合成を部位重みを再適用しない合計 `image_risk_total` と min-max 正規化 `image_risk_norm` に変更し、試作の旧式は二重適用になることと尺度の不一致（合成データで画像 0.15–1.08、疲労 0–1。`fusion_results.csv`）を注記。(7) **P3-7 の残り**：§2.2 の「2モダリティに画像を加えた3モダリティ」を実装（気象は入力に無い）に合わせて訂正。§7.1・付表を 2026-07-05 の方針（公開データ軸で完結、実務データは許可・匿名化・必要性が揃う場合の補助検証）に合わせた。否定形の引用：Abstract と §4.1.1 末尾の [17][19] を外して「著者らの知る範囲では」とし（Yang 2013・Maldonado-Correa 2020 の読解記録と PDF の語検索で該当の主張なし）、§1.1 の [9][13] は文献の記述（状態監視でセンサデータと画像・作業記録を統合する必要性。Stetco 2019 p.6、Pandit 2023 p.6 は Stetco を引く）に合わせて書き直した。Conclusion の「唯一の条件」を「必要条件（十分条件ではない）」に。(8) **Paper 1・2 の書き直しとの整合**：§3.1 に Paper 1 の部位スコアの問題（正解ラベルでは Tip 1.400 < Mid 2.820、予測 Tip の約65%が誤検出、Root 行にアノテーションなし、確信度 1.0 で計算）と LE;CR の原因が未確定であることを、§3.2 に Paper 2 のスケーリング検証が内部の一貫性確認であること・DEL 絶対値の正規化（通常の 1 Hz 等価 DEL の約1.86倍）・TI 直接計測の表現を反映。§6.2 に「部位スコアの妥当性」の行、§7.1.1 に LE;CR の原因の切り分けを追加。**仮（himinさん 未確認の既定）**：(1) 相関値を本文に載せない扱い、(3) リスクの定義・`year_month` キー・水準モデルと変化量モデルの位置づけ、(4) 最小要件の2段階の分け方、(6) 合成を合計＋min-max 正規化とする仕様、(7) §1.1 の書き直しの文面と §7.1 の「公開例は見つかっていない」の一文。(9) **Codex レビュー（`docs/codex/codex-04-review_2026-11-17.md`）の反映**：(a) §6.2 の「翼型プロキシの絶対精度」（Low・正規化で影響しない）を、「DEL の定義の共通倍率」（Low・正規化で消える）と「代理モデルの応答の不確実性」（Medium・V・TI 依存の形に影響しうるので順位にも残りうる・未評価）の2行に分け、依存関係の記述も合わせた。(b) §4.3 の区間集約：月次 DEL は10分 DEL の算術平均で、m 乗平均の候補では損傷等価の量を復元できないため、10分値または月ごとの損傷和と時間・サイクル数を保持する仕様が要ることと、「区間等価荷重」と「累積損傷」の区別を書いた。(c) Abstract・§3.1・§6.1・図で「スパン方向リスクスコア」を「画像の行帯ごとのスコア（Tip/Mid/Root と仮称、スパン位置との対応は未検証）」に改め、§3.1 に (v) 行帯とスパンの対応の未検証を追加。(d) §2.4 の「3モダリティ融合は未探索」と §7.1 の「公開例は見つかっていない」を「本稿で検討した文献・データセットでは確認できなかった（網羅的な探索に基づく結論ではない）」に限定。(e) §7.3 の「Recall（見逃し率）」を「Recall（再現率。見逃し率は 1 − Recall）」に。図の Module A で、実装済みの検出・行帯集計と、未実装の仕様（`image_risk_total → image_risk_norm`）を分けた。**未着手**：コード（`fusion_pipeline.py`）は旧仕様のまま。未精読の文献（Dao・Liu・Nielsen・Yeter・Florian）と §1.1 の [11][12]・§2.1 の画像研究の否定形は今回触れていない |
 | v5.11 | 2026-11-17 | **Paper 2 v10.6 の DEL の出し直し（N-4）に合わせた整合（himinさん指示「005 に関しては推薦のやつ」2026-11-17。手番台帳 B-005）**: (1) §3.2：制約の列挙から「DEL の値は通常の定義の約1.86倍で算出されている」を外し、「DEL の kN·m 値は1 Hz等価DEL（解析時間 540 s）として算出されている」に置き換えた。(2) §4.2 の注：共通の倍率への参照を外した。(3) §6.2：v5.10 で分けた2行のうち「DEL の定義の共通倍率」（Low）の行と、依存関係の「Paper 2 の値の出し直しで解消できる」を外した（出し直し済み。経緯は同じ箇所の HTML コメント）。「代理モデルの応答の不確実性」（Medium・未評価）の行は変えていない。本文に DEL の kN·m の値は無く、数値の差し替えは無い。試作の出力 `phase4_fusion/fusion_results.csv` は再生成した（DEL 796〜2,748 → 429〜1,480 kN·m。正規化後のスコアは上流の丸めの幅（最大 1e-4）で変わるだけ）。(4) **Codex 2回目（`docs/codex/codex-05-synthesis_2026-11-17.md`）の指摘の反映**：(a) §7.1.1 の5番「統合スコア改善への直接的寄与は限定的」を「寄与の大きさは未評価。低優先は実施順序を指し、影響が小さいことを意味しない」に改めた（§6.2 の「未評価」と食い違っていた）。(b) **同名の列の食い違い（新規発見 N-9）**：Paper 2 の出力ファイル `penmanshiel_monthly_del_v2.csv` の `fatigue_risk_score` 列は、月平均風速とTI中央値のタービン内 min-max 正規化値を w_V・w_TI（0.725/0.275）で重み付けした量（`penmanshiel_del_perrecord.py:127-131`）で、本稿の仕様（全タービン・全年月の DEL の min-max 正規化）とは別の量だった。§3.2・Table 3 †4 にその旨と「仕様の値は実データでは未算出」を書き、w_V/w_TI の使われる場所の記述（§4.3 の表と本文・Conclusion 1）に、この風況ベースの列を加えた。コードと CSV は変えていない |
+| v5.12 | 2026-11-17 | **試作のコードを本稿の仕様（§4.2 Table 2〜4・§4.3）に合わせた改修の反映（himinさん指示「1から6までやってください」2026-11-17。手番台帳 B-007）**: (1) **試作 `phase4_fusion/fusion_pipeline.py` の改修**：結合キーを `[turbine_id, year_month]` に（試作の年 2018 は Module B の元データの収録年を付けた合成データ上のラベル＝仮）。画像側は `image_risk_total = tip + mid + root`（重みを掛け直さない）と min-max の `image_risk_norm`、統合は α × image_risk_norm + β × fatigue_risk_score。結合は inner join でキーの重複を止める。正規化できない入力（欠損・最大＝最小・1行だけ）は 0 や NaN を返さず例外で止める（仮）。旧式の `image_risk_composite` は廃止。(2) **N-9 の解消**：Paper 2 の月次 CSV の旧 `fatigue_risk_score` 列（風速と TI の重み付け）を `wind_proxy_score` に改名し（名前は仮）、仕様どおりの `fatigue_risk_score`（全タービン・全月の DEL の min-max。60 タービン月）を足した。(3) **壊す入力の試験**：`tools/reference_audit/scripts_2026-11-16/n10_fusion_break_tests.py` で 108 件を試し、108 件とも期待どおり（2026-11-17。内訳：正規化の関数 20、正常系と式の照合 12、結合 7、キーの検査 23、値の検査 27、数値の型 9、経路 9、結果ファイルが変わらないこと 1）。最初の版の試験は 25 件で、Codex レビュー2回（`docs/codex/codex-06-synthesis_2026-11-17.md`）の指摘を受けて、小さい整数型のまま足して桁あふれする経路と複素数を受け付ける経路を塞ぎ（2回目の指摘。この修正は Codex 未確認）、欠損・非文字列・空白つきの ID、文字列でない年月、負や範囲外・無限大の値、負の重みを例外で止める検査と、式を独立に再計算して照合する試験を足した。min-max は `phase3_scada/risk_normalize.py` の1つの関数にまとめた。未試験：実データの画像側の入力（未実装）、パワーカーブ2本と Penmanshiel 月次のスクリプト本体への壊す入力、予備経路で1タービン内の値が全部同じ場合。Table 5 は、どの段階の入力で確かめたかに分けて書き直した（主経路の元の入力が同値・1行の時は、複製と乱数の後に正規化するので止まらない）。(4) **本文の整合**：Abstract、§3.2、図、Table 1、Table 2 †1〜†3、Table 3 †4、§4.4、§5（試作の説明・Table 5・末尾の段落）、§6.1 にあった「現行の試作は旧仕様」の記述を、改修後の実装に合わせた。Module A が合成値で Paper 1 の出力ではないこと、Module B が公開 SCADA 1台分の複製であること、実データの入力は未接続であることは変えていない。試作の出力の範囲（合成の `image_risk_total` 0.40〜2.61、`integrated_risk` 0.112〜0.877）は再生成した CSV の値。相関値は本文に戻していない |

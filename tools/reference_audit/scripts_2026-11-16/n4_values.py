@@ -1,6 +1,10 @@
 """N-4：原稿で使われる代表値の 旧 → 新（読み取りのみ）。
 旧＝作業前の写し（引数のフォルダ）、新＝再生成後の作業ツリー。
 使い方: python n4_values.py <作業前の写しフォルダ>
+
+注意（2026-11-17）：N-4 の出し直しの直後の状態に対する記録。その後の改修で fusion_results.csv の列が
+変わった（month → year_month、image_risk_composite → image_risk_total／image_risk_norm）ので、
+fusion_results.csv を読む節はいまの作業ツリーでは列が無くて止まる。それより前の DEL の節はそのまま使える。
 """
 import sys
 from pathlib import Path

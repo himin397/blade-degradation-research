@@ -43,7 +43,10 @@ A_ROTOR   = np.pi * (D_ROTOR / 2) ** 2
 RHO_REF   = 1.225
 P_RATED   = 2050.0
 BIN_WIDTH = 0.5
-V_BINS_CTR = np.arange(1.0, 25.5, BIN_WIDTH)
+V_BINS_CTR = np.arange(1.0, 25.5, BIN_WIDTH)   # ビン中心: 1.0, 1.5, ..., 25.0
+# 区間の境界: 0.75, 1.25, ..., 25.25（49 区間）。2026-11-17：以前は境界が 24.75 で終わり、
+# QC を通った 24.75 < V <= 25.0 のレコードがどの区間にも入らなかったので、中心 25.0 の区間を足した。
+V_BIN_EDGES = np.append(V_BINS_CTR - BIN_WIDTH / 2, V_BINS_CTR[-1] + BIN_WIDTH / 2)
 
 YEARS = [2016, 2017, 2018, 2019, 2020, 2021]
 YEAR_COLORS = {
@@ -154,8 +157,8 @@ def bin_power_curve(df: pd.DataFrame, year: int) -> pd.DataFrame:
     # 2026-11-17 修正（N-7）：以前は labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2 で、
     # 区間の上端（中心 + 0.25 m/s）がラベルになり、Cp と AEP_est が低く出ていた。
     df["v_bin"] = pd.cut(df["v_adj"],
-                         bins=V_BINS_CTR - BIN_WIDTH / 2,
-                         labels=V_BINS_CTR[:-1],
+                         bins=V_BIN_EDGES,
+                         labels=V_BINS_CTR,
                          right=True).astype(float)
 
     stats = df.groupby("v_bin").agg(

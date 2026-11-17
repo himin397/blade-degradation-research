@@ -3,6 +3,8 @@
 **作成日**: 2026-04-02
 **対象**: Phase 4 — 画像リスクスコア × SCADA疲労指標 統合パイプライン（型実装）
 
+> **注記（2026-11-17）**: この文書は 2026-04-02 時点の記録で、書き換えていない。その後 `fusion_pipeline.py` は Paper 3 §4.2・§4.3 の仕様に合わせて改修した（結合キーは `[turbine_id, year_month]`、画像側は `image_risk_total`＝部位スコアの合計と、その min-max 正規化の `image_risk_norm`。`image_risk_composite` は廃止）。下の列名・相関値（r = 0.256 など）・差し替え手順は改修前のもので、現行のコードとは合わない。現行の仕様は `docs/paper3_integration_pipeline.md` §4.2、コードの冒頭の説明、`tools/reference_audit/scripts_2026-11-16/n10_fusion_break_tests.py` を参照。
+
 ---
 
 ## 1. 設計方針

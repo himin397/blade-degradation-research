@@ -28,6 +28,7 @@ Penmanshiel vs Kaggle SCADA の主な改善点:
 from pathlib import Path
 import csv
 import io
+import sys
 import pandas as pd
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
@@ -237,12 +238,21 @@ def calc_monthly_del_penmanshiel(df: pd.DataFrame, turbine_id: str,
 
     df_out = pd.DataFrame(records)
 
-    # 疲労リスクスコア（較正済み重み）
+    # 風況ベースの代理スコア（月平均風速とTI中央値のタービン内 min-max を w_V・w_TI で重み付け）。
+    # 2026-11-17：以前はこの量を fatigue_risk_score という名前で出していたが、Paper 3 §4.2 Table 3 の
+    # fatigue_risk_score（DEL の min-max 正規化）とは別の量なので wind_proxy_score に改名した（N-9）。
     V_n  = (df_out["V_mean"] - df_out["V_mean"].min()) / (df_out["V_mean"].max() - df_out["V_mean"].min() + 1e-9)
     TI_n = (df_out["TI_direct_med"] - df_out["TI_direct_med"].min()) / (df_out["TI_direct_med"].max() - df_out["TI_direct_med"].min() + 1e-9)
-    df_out["fatigue_risk_score"] = W_V * V_n + W_TI * TI_n
+    df_out["wind_proxy_score"] = W_V * V_n + W_TI * TI_n
 
     return df_out
+
+
+# fatigue_risk_score（Paper 3 §4.2 Table 3 †4）：ファイルに含まれる全タービン・全月の DEL_est_kNm の
+# min-max 正規化。計算は共通部品 risk_normalize.py（penmanshiel_del_perrecord.py・fusion_pipeline.py と共用）。
+# -I で起動するとスクリプトのフォルダが検索先に入らないので明示する。
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from risk_normalize import add_fatigue_risk_score  # noqa: E402
 
 
 # ─────────────────────────────────────────
@@ -442,6 +452,7 @@ if __name__ == "__main__":
     # 全タービン結合
     all_raw    = pd.concat(all_raw_frames, ignore_index=True)
     monthly_all = pd.concat(monthly_frames, ignore_index=True)
+    monthly_all = add_fatigue_risk_score(monthly_all)
 
     print(f"\n4. Total operating records: {len(all_raw):,}")
     print(f"   Overall TI median: {all_raw['TI_direct'].median():.4f}")

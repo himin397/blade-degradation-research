@@ -1,4 +1,10 @@
-"""#7: phase4_fusion/fusion_pipeline.py の関数を読み込み、出力ファイルを書かずに各経路で r と範囲を出す。"""
+"""#7: phase4_fusion/fusion_pipeline.py の関数を読み込み、出力ファイルを書かずに各経路で r と範囲を出す。
+
+注意（2026-11-17）：同日に fusion_pipeline.py を Paper 3 §4.2・§4.3 の仕様に合わせた（結合キー year_month、
+image_risk_total／image_risk_norm）。このスクリプトは改修前の列名（month・image_risk_composite）を前提にした
+2026-11-16 時点の確認の記録で、改修後のコードと fusion_results.csv には使えない。
+改修後の照合は n10_rerun_check.py、壊す入力の試験は n10_fusion_break_tests.py。
+"""
 from pathlib import Path
 import importlib.util
 import shutil

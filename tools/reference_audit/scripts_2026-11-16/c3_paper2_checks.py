@@ -1,4 +1,9 @@
-"""Paper 2 の #3（TI 2方式）・#4（Table 8 のシード条件）・#5（Table 10 の重みの出どころ）。読み取りのみ。"""
+"""Paper 2 の #3（TI 2方式）・#4（Table 8 のシード条件）・#5（Table 10 の重みの出どころ）。読み取りのみ。
+
+注意（2026-11-17）：#4 の del_std() は、当時の抽出スクリプトと同じ旧い正規化（N_eq = 600 s / 解析時間）を自前で持つ。
+同日に抽出スクリプトを 1 Hz 等価（N_eq = 1 Hz × 解析時間）に直して結果を出し直したので、#4 が出すシード別の DEL は
+いまの結果 CSV・Paper 2 v10.6 の値の 1.8564 倍になる（比は尺度に依らず正しい）。新しい尺度のシード別の値は n4_perseed_v10ti14.py。
+"""
 from pathlib import Path
 import importlib.util
 import numpy as np

@@ -1,4 +1,9 @@
-"""Paper 2・3 の本文数値と CSV の照合（読み取りのみ）。"""
+"""Paper 2・3 の本文数値と CSV の照合（読み取りのみ）。
+
+注意（2026-11-17）：2026-11-16 時点の確認の記録。同日以降に fusion_results.csv の列（month → year_month、
+image_risk_composite → image_risk_total／image_risk_norm）と DEL の尺度（1 Hz 等価）が変わったので、
+いまの作業ツリーに対して実行すると、列が無い・値が合わない箇所がある。
+"""
 from pathlib import Path
 import csv
 import statistics as st

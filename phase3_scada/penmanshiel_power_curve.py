@@ -46,6 +46,9 @@ V_RATED    = 13.0          # m/s （近似）
 # パワーカーブビン設定（IEC 61400-12-1）
 BIN_WIDTH  = 0.5           # m/s
 V_BINS_CTR = np.arange(1.0, 25.5, BIN_WIDTH)   # ビン中心: 1.0, 1.5, ..., 25.0
+# 区間の境界: 0.75, 1.25, ..., 25.25（49 区間）。2026-11-17：以前は境界が 24.75 で終わり、
+# QC を通った 24.75 < V <= 25.0 のレコードがどの区間にも入らなかったので、中心 25.0 の区間を足した。
+V_BIN_EDGES = np.append(V_BINS_CTR - BIN_WIDTH / 2, V_BINS_CTR[-1] + BIN_WIDTH / 2)
 
 # フル年データを持つタービン（検証済み）
 FULL_YEAR_TURBINES = ["T01", "T02", "T04", "T05", "T06"]
@@ -183,8 +186,8 @@ def bin_power_curve(df: pd.DataFrame, turbine_id: str,
     # 2026-11-17 修正（N-7）：以前は labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2 で、
     # 区間の上端（中心 + 0.25 m/s）がラベルになり、Cp と AEP_est が低く出ていた。
     sub["v_bin"] = pd.cut(sub["v_adj"],
-                          bins=V_BINS_CTR - BIN_WIDTH / 2,
-                          labels=V_BINS_CTR[:-1],
+                          bins=V_BIN_EDGES,
+                          labels=V_BINS_CTR,
                           right=True)
     sub["v_bin"] = sub["v_bin"].astype(float)
 
@@ -433,9 +436,13 @@ def plot_cp_comparison(all_pc: pd.DataFrame):
         sub = all_pc[(all_pc["turbine_id"] == tid) & all_pc["v_bin"].between(4, 14)]
         ax.plot(sub["v_bin"], sub["Cp"],
                 "-o", ms=5, lw=2, color=COLORS.get(tid, "gray"), label=tid)
-        if len(sub) > 0:
-            cp_max_val = sub["Cp"].max()
-            v_at_cp_max = sub.loc[sub["Cp"].idxmax(), "v_bin"]
+        # Cp_max は要約 CSV・Paper 2 §3.8 と同じ定義（中心 5〜10 m/s の区間での最大）にそろえる。
+        # 2026-11-17：以前は曲線を描く範囲（4〜14 m/s）での最大を注記・表示しており、
+        # 4〜5 m/s や 10〜14 m/s に最大がある場合に、同じ実行で要約 CSV と違う「Cp_max」が出えた。
+        peak = sub[sub["v_bin"].between(5, 10) & sub["Cp"].notna()]
+        if len(peak) > 0:
+            cp_max_val = peak["Cp"].max()
+            v_at_cp_max = peak.loc[peak["Cp"].idxmax(), "v_bin"]
             cp_peaks[tid] = (cp_max_val, v_at_cp_max)
             ax.annotate(f"{cp_max_val:.3f}",
                         xy=(v_at_cp_max, cp_max_val),
@@ -446,7 +453,7 @@ def plot_cp_comparison(all_pc: pd.DataFrame):
     ax.set_xlabel("Density-Adjusted Wind Speed (m/s)", fontsize=12)
     ax.set_ylabel("Power Coefficient Cp", fontsize=12)
     ax.set_title("Cp Curve Comparison — Penmanshiel Fleet 2020\n"
-                 "(values annotated = Cp_max per turbine)", fontsize=11)
+                 "(values annotated = Cp_max per turbine, maximum over 5–10 m/s bins)", fontsize=11)
     ax.legend(fontsize=10)
     ax.set_ylim(0.1, 0.65)
     ax.grid(alpha=0.3)

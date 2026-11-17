@@ -1,6 +1,11 @@
 """
 mm82_post_pipeline.py
 Phase I 完了後処理: del_matrix_mm82.csv の結果で統合レポート §16 を更新する
+
+注意（2026-11-17）：Phase I の完了時に一度だけ使った後処理で、いまは再実行しない。
+  - 書き換え先の docs/integrated_research_report.md は、この場所にもう無い
+  - docs/research_roadmap.md は当時の作業記録として残している（書き換えない）
+  - DEL は 2026-11-17 に 1 Hz 等価の正規化で出し直した（旧値 × 0.53869）。このスクリプトが当時書いた数値は旧い尺度
 """
 
 import pandas as pd
@@ -9,7 +14,7 @@ from pathlib import Path
 import re
 import datetime
 
-REPO = Path("/Users/tsunekousei/Desktop/blade-degradation-research")
+REPO = Path(__file__).resolve().parents[3]
 DEL_CSV  = REPO / "phase5_openfast_shm/openfast_cases/results/del_matrix_mm82.csv"
 REPORT   = REPO / "docs/integrated_research_report.md"
 ROADMAP  = REPO / "docs/research_roadmap.md"

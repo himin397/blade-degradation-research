@@ -27,6 +27,7 @@ QC（旧実装 phase3_penmanshiel.py と同一）:
 """
 
 from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -34,6 +35,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.interpolate import RegularGridInterpolator
+
+# 正規化の共通部品（同じフォルダ）。-I で起動するとスクリプトのフォルダが検索先に入らないので明示する
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from risk_normalize import add_fatigue_risk_score  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "penmanshiel"
@@ -44,7 +49,7 @@ DEL_MATRIX = FIG_DIR / "del_matrix_mm82.csv"
 CUT_IN_V = 3.5
 CUT_OUT_V = 25.0
 RATED_P_KW = 2050.0
-W_V, W_TI = 0.725, 0.275  # Paper 2 §4.5 較正済み重み（fatigue_risk_score 用）
+W_V, W_TI = 0.725, 0.275  # Paper 2 §4.5 較正済み重み（wind_proxy_score 用。DEL の計算には使わない）
 
 FLEET = ["01", "02", "04", "05", "06"]
 FLEET_YEAR = 2020
@@ -124,13 +129,18 @@ def main():
         df = load_turbine_year(tid, FLEET_YEAR)
         m = monthly_del(df, interp, v_rng, ti_rng)
         m.insert(0, "turbine_id", f"T{tid}")
-        # fatigue_risk_score（旧実装と同一式・タービン内 min-max、V/TI ベースのため方法非依存）
+        # wind_proxy_score：風況ベースの代理スコア（旧実装と同一式・タービン内 min-max、V/TI ベースのため
+        # 方法非依存）。2026-11-17：以前は fatigue_risk_score という名前だったが、Paper 3 §4.2 Table 3 の
+        # fatigue_risk_score（DEL の min-max 正規化）とは別の量なので改名した（N-9）。
         v_n = (m["V_mean"] - m["V_mean"].min()) / (m["V_mean"].max() - m["V_mean"].min() + 1e-9)
         ti_n = (m["TI_direct_med"] - m["TI_direct_med"].min()) / (
             m["TI_direct_med"].max() - m["TI_direct_med"].min() + 1e-9)
-        m["fatigue_risk_score"] = W_V * v_n + W_TI * ti_n
+        m["wind_proxy_score"] = W_V * v_n + W_TI * ti_n
         monthly_all.append(m)
     monthly_all = pd.concat(monthly_all, ignore_index=True)
+    # fatigue_risk_score（Paper 3 §4.2 Table 3 †4）：このファイルの全タービン・全月の DEL_est_kNm の
+    # min-max 正規化（最小 0、最大 1）。欠損・無限大・負の値・最大＝最小の時は例外で止まる（risk_normalize.py）。
+    monthly_all = add_fatigue_risk_score(monthly_all)
     monthly_all.to_csv(OUT_DIR / "penmanshiel_monthly_del_v2.csv", index=False)
 
     # フリート月次（D1: タービン別月次値の単純平均）
@@ -189,14 +199,18 @@ def main():
     ax1.bar(annual["year"], annual["DEL_annual_kNm"], color="#2196F3", alpha=0.8, width=0.6)
     ax1.set_ylabel("Annual Mean DEL (kN·m)")
     ax1.set_title("Penmanshiel T01 — Longitudinal Trends (2016–2021, per-record interpolation)")
+    # 縦軸とラベルの位置は値から決める（2026-11-17：paper2_figures.py と同じ直し。固定値だと
+    # DEL の尺度や Cp_max の値が変わった時に枠の外に出る）
+    del_top = annual["DEL_annual_kNm"].max()
+    ax1.set_ylim(0, del_top * 1.12)
     for _, row in annual.iterrows():
-        ax1.text(row["year"], row["DEL_annual_kNm"] + 20, f"{row['DEL_annual_kNm']:.0f}",
+        ax1.text(row["year"], row["DEL_annual_kNm"] + del_top * 0.015, f"{row['DEL_annual_kNm']:.0f}",
                  ha="center", fontsize=9)
     ax2.plot(ann_summary["year"], ann_summary["Cp_max"], "o-", color="#4CAF50",
              markersize=8, linewidth=2)
     ax2.set_ylabel("Cp_max")
     ax2.set_xlabel("Year")
-    ax2.set_ylim(0.40, 0.46)
+    ax2.set_ylim(ann_summary["Cp_max"].min() - 0.02, ann_summary["Cp_max"].max() + 0.02)
     for _, row in ann_summary.iterrows():
         ax2.text(row["year"], row["Cp_max"] + 0.002, f"{row['Cp_max']:.4f}",
                  ha="center", fontsize=8)

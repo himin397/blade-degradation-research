@@ -263,6 +263,19 @@ for _, row in annual_df.iterrows():
         f"| {row['DEL_annual_kNm']:.0f} | {int(row['n_months'])} |"
     )
 
+# Phase K の Cp_max は直書きせず、penmanshiel_longitudinal.py の出力から読む
+# （2026-11-17：以前は「0.4275→0.4513 — 劣化なし」と直書きで、ビン中心の修正後の値と合わなくなった。
+#   自動で書くのは値と差だけにする。傾向の解釈を固定の文で書くと、値が変わった時に文と食い違うため。
+#   解釈は Paper 2 §4.7・§5.3 に書く）
+cp_csv = OUT_DIR / "longitudinal_annual_summary.csv"
+cp_line = ("- Phase K: Cp_max の値は longitudinal_annual_summary.csv から読めなかったため未記載"
+           "（penmanshiel_longitudinal.py を先に実行する）")
+if cp_csv.exists():
+    cp = pd.read_csv(cp_csv).set_index("year")["Cp_max"]
+    if 2017 in cp.index and 2020 in cp.index and np.isfinite(cp.loc[2017]) and np.isfinite(cp.loc[2020]):
+        cp_line = (f"- Phase K: T01の Cp_max は 2017年 {cp.loc[2017]:.4f}、2020年 {cp.loc[2020]:.4f}"
+                   f"（差 {cp.loc[2020] - cp.loc[2017]:+.4f}）。傾向の解釈は Paper 2 §4.7・§5.3 を参照")
+
 summary_lines += [
     "",
     "## 主要発見",
@@ -270,7 +283,7 @@ summary_lines += [
     f"- 初年→最終年変化: {del_change:+.0f} kN·m ({del_pct:+.1f}%)",
     "",
     "## Phase K（Cpトレンド）との比較",
-    "- Phase K: T01の Cp_max は 2017→2020 で増加傾向（0.4275→0.4513）— 劣化なし",
+    cp_line,
     "- Phase L: DELトレンドと気象条件（V_mean/TI）の変動を対比し、",
     "  荷重増加が「風況の年変動」によるものか「機体状態の変化」によるものかを判断する材料とする。",
     "",
