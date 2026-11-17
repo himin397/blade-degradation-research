@@ -6,6 +6,9 @@ Phase 6: DLC 1.3 DEL算出 + DLC 1.2との比較
 - DLC 1.2のDEL平均（del_matrix_ms.csv）と比較
 - DLC 1.3 / DLC 1.2 比率を出力
 - 可視化: del_comparison_dlc12_vs_dlc13.png
+
+DEL は 1 Hz 等価：N_eq = f_eq × T（f_eq = 1 Hz、T = 解析時間 ≈ 540 s）。
+2026-11-17 修正（N-4）：旧版は N_eq = 600 / T で割っており、値が約 1.856 倍になっていた。
 """
 import numpy as np
 import pandas as pd
@@ -26,20 +29,20 @@ RESULTS     = SCRIPT_DIR.parent / "results"
 
 DT     = 0.00625
 M      = 10
-TEQ    = 600.0
+F_EQ   = 1.0      # 等価周波数 [Hz]（1 Hz 等価 DEL）
 SKIP_S = 60.0
 N_SEEDS = 6
 
 V_LIST = [4, 6, 8, 10, 12, 14, 16, 18]
 
 
-def del_standard_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
+def del_standard_rainflow(signal, m=10, dt=0.00625, f_eq=F_EQ):
     sig = np.asarray(signal, dtype=float)
     damage = 0.0
     for rng, count in rainflow.count_cycles(sig, nbins=None):
         damage += count * (rng ** m)
     T_actual = len(sig) * dt
-    N_eq = Teq / T_actual
+    N_eq = f_eq * T_actual  # 等価サイクル数（1 Hz × 解析時間 ≈ 540）
     if N_eq <= 0 or damage <= 0:
         return 0.0
     return float((damage / N_eq) ** (1.0 / m))
@@ -63,7 +66,7 @@ for V in V_LIST:
             if col is None:
                 continue
             signal  = df[col].values[skip_steps:]
-            del_val = del_standard_rainflow(signal, m=M, dt=DT, Teq=TEQ)
+            del_val = del_standard_rainflow(signal, m=M, dt=DT, f_eq=F_EQ)
             dels.append(del_val)
         except Exception as e:
             print(f"  ERROR {tag_full}: {e}")

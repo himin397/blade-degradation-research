@@ -47,7 +47,7 @@ def fig_del_heatmap():
     ax.set_xlabel("Turbulence Intensity (TI)", fontsize=11)
     ax.set_ylabel("Wind Speed V (m/s)", fontsize=11)
     ax.set_title("DEL Matrix: DLC 1.2 (NREL 5MW, Multi-seed Mean, Standard Rainflow)\n"
-                 "RootMyb1, m=10, Teq=600s", fontsize=11)
+                 "RootMyb1, m=10, 1 Hz equivalent", fontsize=11)
 
     for i in range(len(V_list)):
         for j in range(len(TI_list)):

@@ -8,7 +8,11 @@ Phase 5b マルチシード + 標準Rainflow:
 
 DEL定義:
   DEL = ( Σ(n_i × ΔS_i^m) / N_eq )^(1/m)
-  m=10（GFRP）, Teq=600s
+  m=10（GFRP。本研究の仮定）
+  N_eq = f_eq × T（f_eq = 1 Hz、T = 解析時間 = 過渡60秒を除いた約540秒）→ 1 Hz 等価 DEL
+
+  2026-11-17 修正（N-4）：旧版は N_eq = 600 / T（≈ 1.11）で割っており、DEL が 1 Hz 等価の
+  (T²/600)^(1/10) ≈ 1.856 倍になっていた。標準・簡易の両方の Rainflow を同じ定義に直した。
 """
 
 import numpy as np
@@ -29,7 +33,7 @@ RESULTS.mkdir(exist_ok=True)
 
 DT     = 0.00625   # s
 M      = 10        # SN曲線指数（GFRP）
-TEQ    = 600.0     # 等価時間 [s]
+F_EQ   = 1.0       # 等価周波数 [Hz]（1 Hz 等価 DEL）
 SKIP_S = 60.0      # 過渡除去
 
 V_LIST    = [4, 6, 8, 10, 12, 14, 16, 18]
@@ -40,7 +44,7 @@ N_SEEDS   = 6
 # ------------------------------------------------------------------ #
 # DEL算出関数（標準Rainflow: ASTM E1049系 4点法）
 # ------------------------------------------------------------------ #
-def del_standard_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
+def del_standard_rainflow(signal, m=10, dt=0.00625, f_eq=F_EQ):
     """
     rainflow.count_cycles() を使用した ASTM E1049系 4点法 DEL算出。
 
@@ -56,7 +60,7 @@ def del_standard_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
         damage += count * (rng ** m)
 
     T_actual = len(sig) * dt
-    N_eq = Teq / T_actual  # ≈ 1.0 for 600s sim
+    N_eq = f_eq * T_actual  # 等価サイクル数（1 Hz × 解析時間 ≈ 540）
 
     if N_eq <= 0 or damage <= 0:
         return 0.0
@@ -67,7 +71,7 @@ def del_standard_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
 # ------------------------------------------------------------------ #
 # 簡易版 Rainflow（単一シード比較用）
 # ------------------------------------------------------------------ #
-def del_simple_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
+def del_simple_rainflow(signal, m=10, dt=0.00625, f_eq=F_EQ):
     """ピーク・バレー抽出 + ハーフサイクルカウント（既存簡易版）"""
     sig = np.asarray(signal, dtype=float)
     diff = np.diff(sig)
@@ -79,7 +83,7 @@ def del_simple_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
         return 0.0
     n_half = np.ones(len(ranges)) * 0.5
     T_actual = len(sig) * dt
-    N_eq = Teq / T_actual
+    N_eq = f_eq * T_actual
     damage = np.sum(n_half * (ranges ** m))
     DEL = (damage / N_eq) ** (1.0 / m)
     return float(DEL)
@@ -104,8 +108,8 @@ for V in V_LIST:
             if col is None:
                 continue
             signal = df[col].values[skip_steps:]
-            del_std  = del_standard_rainflow(signal, m=M, dt=DT, Teq=TEQ)
-            del_simp = del_simple_rainflow(signal, m=M, dt=DT, Teq=TEQ)
+            del_std  = del_standard_rainflow(signal, m=M, dt=DT, f_eq=F_EQ)
+            del_simp = del_simple_rainflow(signal, m=M, dt=DT, f_eq=F_EQ)
             err_pct  = abs(del_std - del_simp) / del_std * 100 if del_std > 0 else 0
             single_records.append({
                 "V": V, "TI": TI, "case_tag": case_tag,
@@ -144,7 +148,7 @@ for V in V_LIST:
                 if col is None:
                     continue
                 signal = df[col].values[skip_steps:]
-                del_val = del_standard_rainflow(signal, m=M, dt=DT, Teq=TEQ)
+                del_val = del_standard_rainflow(signal, m=M, dt=DT, f_eq=F_EQ)
                 dels.append(del_val)
             except Exception as e:
                 print(f"  ERROR {tag_full}: {e}")

@@ -14,7 +14,7 @@ Phase 1 W04: COCOアノテーション → YOLOv8形式変換スクリプト
   1: LE;ER  - Leading Edge Erosion  ← 本研究の主要対象
   2: LR;DA  - Lightning Receptor Damage
   3: LE;CR  - Leading Edge Crack
-  4: SF;PO  - Surface Pockmark/Other
+  4: SF;PO  - Surface Paint-Off（Gohar et al. 2023 p.5 の定義）
 
 注意: COCOのcategory_id と YOLOのclass_idは別物。
      このスクリプトで正しくマッピングする。

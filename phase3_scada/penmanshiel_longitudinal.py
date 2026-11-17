@@ -150,9 +150,12 @@ def apply_pc_qc(df: pd.DataFrame) -> pd.DataFrame:
 # ─────────────────────────────────────────
 
 def bin_power_curve(df: pd.DataFrame, year: int) -> pd.DataFrame:
+    # 区間 (c - 0.25, c + 0.25] にビン中心 c のラベルを付ける。
+    # 2026-11-17 修正（N-7）：以前は labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2 で、
+    # 区間の上端（中心 + 0.25 m/s）がラベルになり、Cp と AEP_est が低く出ていた。
     df["v_bin"] = pd.cut(df["v_adj"],
                          bins=V_BINS_CTR - BIN_WIDTH / 2,
-                         labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2,
+                         labels=V_BINS_CTR[:-1],
                          right=True).astype(float)
 
     stats = df.groupby("v_bin").agg(

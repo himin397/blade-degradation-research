@@ -68,7 +68,7 @@ N_SEEDS      = 6
 # DEL算出パラメータ
 DT   = 0.00625
 M    = 10
-TEQ  = 600.0
+F_EQ = 1.0      # 等価周波数 [Hz]（1 Hz 等価 DEL。2026-11-17 N-4 修正：旧版は N_eq = 600/T で値が約 1.856 倍）
 SKIP = 60.0
 
 
@@ -283,13 +283,13 @@ def step4_run_openfast():
 # Step 5: DEL抽出 + 行列統合
 # ─────────────────────────────────────────────────────────────
 
-def del_standard_rainflow(signal, m=10, dt=DT, Teq=TEQ):
+def del_standard_rainflow(signal, m=10, dt=DT, f_eq=F_EQ):
     sig = np.asarray(signal, dtype=float)
     damage = 0.0
     for rng, count in rainflow.count_cycles(sig, nbins=None):
         damage += count * (rng ** m)
     T_actual = len(sig) * dt
-    N_eq = Teq / T_actual
+    N_eq = f_eq * T_actual  # 等価サイクル数（1 Hz × 解析時間 ≈ 540）
     if N_eq <= 0 or damage <= 0:
         return 0.0
     return float((damage / N_eq) ** (1.0 / m))

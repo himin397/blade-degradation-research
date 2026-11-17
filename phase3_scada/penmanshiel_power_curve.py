@@ -179,10 +179,12 @@ def bin_power_curve(df: pd.DataFrame, turbine_id: str,
     if len(sub) == 0:
         return pd.DataFrame()
 
-    # ビン割り当て
+    # ビン割り当て：区間 (c - 0.25, c + 0.25] にビン中心 c のラベルを付ける。
+    # 2026-11-17 修正（N-7）：以前は labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2 で、
+    # 区間の上端（中心 + 0.25 m/s）がラベルになり、Cp と AEP_est が低く出ていた。
     sub["v_bin"] = pd.cut(sub["v_adj"],
                           bins=V_BINS_CTR - BIN_WIDTH / 2,
-                          labels=V_BINS_CTR[:-1] + BIN_WIDTH / 2,
+                          labels=V_BINS_CTR[:-1],
                           right=True)
     sub["v_bin"] = sub["v_bin"].astype(float)
 

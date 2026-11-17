@@ -1,6 +1,6 @@
 {
-  "w_V": 0.8103736230411251,
-  "w_TI": 0.18962637695887485,
+  "w_V": 0.8103736230411253,
+  "w_TI": 0.18962637695887483,
   "source": "OpenFAST DLC1.2 NREL 5MW",
   "method": "LinearRegression(positive=True) on DEL_norm ~ V_norm + TI_norm",
   "R2": 0.926,

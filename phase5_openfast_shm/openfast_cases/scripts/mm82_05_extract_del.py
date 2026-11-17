@@ -5,6 +5,9 @@ Phase I MM82: DEL 抽出 → del_matrix_mm82.csv
 ASTM E1049 準拠 rainflow (標準 4 点法) で RootMyb1 DEL を算出。
 マルチシード平均・標準偏差・変動係数を集計する。
 
+DEL は 1 Hz 等価：N_eq = f_eq × T（f_eq = 1 Hz、T = 解析時間 ≈ 540 s）。
+2026-11-17 修正（N-4）：旧版は N_eq = 600 / T で割っており、値が約 1.856 倍になっていた。
+
 出力: results/del_matrix_mm82.csv
   V, TI, case_tag, DEL_mean, DEL_std, DEL_cv, n_seeds
 """
@@ -27,7 +30,7 @@ RESULTS.mkdir(exist_ok=True)
 
 DT     = 0.00625   # s (OpenFAST デフォルト dt)
 M      = 10        # SN 曲線指数 (GFRP)
-TEQ    = 600.0     # 等価時間 [s]
+F_EQ   = 1.0       # 等価周波数 [Hz]（1 Hz 等価 DEL）
 SKIP_S = 60.0      # 過渡除去秒数
 
 V_LIST   = [4, 6, 8, 10, 12, 14, 16, 18]
@@ -35,14 +38,14 @@ TI_LIST  = [0.08, 0.12, 0.14, 0.16, 0.20]
 N_SEEDS  = 6
 
 
-def del_standard_rainflow(signal, m=10, dt=0.00625, Teq=600.0):
+def del_standard_rainflow(signal, m=10, dt=0.00625, f_eq=F_EQ):
     """ASTM E1049 系 4 点法 rainflow DEL 算出"""
     sig = np.asarray(signal, dtype=float)
     damage = 0.0
     for rng, count in rainflow.count_cycles(sig, nbins=None):
         damage += count * (rng ** m)
     T_actual = len(sig) * dt
-    N_eq     = Teq / T_actual
+    N_eq     = f_eq * T_actual   # 等価サイクル数（1 Hz × 解析時間 ≈ 540）
     if N_eq <= 0 or damage <= 0:
         return 0.0
     return float((damage / N_eq) ** (1.0 / m))
@@ -75,7 +78,7 @@ for V in V_LIST:
                     print(f"  WARNING: RootMyb1 列なし: {tag_full}")
                     continue
                 signal  = df[col].values[skip_steps:]
-                del_val = del_standard_rainflow(signal, m=M, dt=DT, Teq=TEQ)
+                del_val = del_standard_rainflow(signal, m=M, dt=DT, f_eq=F_EQ)
                 dels.append(del_val)
             except Exception as e:
                 print(f"  ERROR {tag_full}: {e}")

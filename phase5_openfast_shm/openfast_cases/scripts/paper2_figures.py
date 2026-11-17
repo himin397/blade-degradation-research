@@ -135,15 +135,19 @@ def fig_longitudinal_combined():
     ax1.bar(annual_del["year"], annual_del["DEL_annual"], color="#2196F3", alpha=0.8, width=0.6)
     ax1.set_ylabel("Annual Mean DEL (kN·m)")
     ax1.set_title("Penmanshiel T01 — Longitudinal Trends (2016–2021, per-record interpolation)")
+    # 縦軸とラベルの位置は値から決める（2026-11-17：DEL を 1 Hz 等価に出し直して尺度が変わったため固定値をやめた）
+    del_top = annual_del["DEL_annual"].max()
+    ax1.set_ylim(0, del_top * 1.12)
     for _, row in annual_del.iterrows():
-        ax1.text(row["year"], row["DEL_annual"] + 20, f"{row['DEL_annual']:.0f}",
+        ax1.text(row["year"], row["DEL_annual"] + del_top * 0.015, f"{row['DEL_annual']:.0f}",
                 ha="center", fontsize=9)
 
     # Panel (b): Cp_max
     ax2.plot(ann_df["year"], ann_df["Cp_max"], "o-", color="#4CAF50", markersize=8, linewidth=2)
     ax2.set_ylabel("Cp_max")
     ax2.set_xlabel("Year")
-    ax2.set_ylim(0.40, 0.46)
+    # 2026-11-17：以前は 0.40〜0.46 に固定していて、ビン中心を直した後の値（0.45〜0.50）が枠の外に出た
+    ax2.set_ylim(ann_df["Cp_max"].min() - 0.02, ann_df["Cp_max"].max() + 0.02)
 
     for _, row in ann_df.iterrows():
         ax2.text(row["year"], row["Cp_max"] + 0.002, f"{row['Cp_max']:.4f}",
