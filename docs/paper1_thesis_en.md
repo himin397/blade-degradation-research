@@ -153,7 +153,7 @@ Training curves are shown in Figure 6. The evaluated checkpoints fall at epoch 2
 
 Because the MPS backend may order floating-point operations differently from CUDA, exact numerical reproduction on CUDA is not guaranteed; in the model-scale comparison (Section 5.4), YOLOv8s and YOLOv8m were trained on CUDA T4.
 
-### 3.5 Span-wise risk scoring
+### 3.5 Region-wise risk scoring
 
 Each detection is assigned to one of three horizontal bands of the original image by its patch row, and the bands are labelled as span regions: row 0 (top of image) = tip, row 1 = mid, row 2 = root.
 
@@ -252,7 +252,7 @@ The immediate reason for AP = 0 is therefore that the model assigns low confiden
 
 (Figure 7: representative LE;CR ground-truth patches with no model output at the 0.25 threshold.)
 
-### 4.3 Span-wise risk scores
+### 4.3 Region-wise risk scores
 
 **Table 5: Cumulative risk scores by region (EXP-002, test set)**
 
@@ -344,7 +344,7 @@ If 2D detection serves as the first stage of a two-stage inspection regime, reca
 
 1. **LE;CR detection failure**: AP = 0.00 at the 0.25 threshold. The model outputs LE;CR boxes only at low confidence, and why the confidence stays low is not identified; class imbalance (1.2% of training patches) does not explain it on its own (Section 4.2). LE;CR-related damage assessment is not possible with the current model. Targeted experiments (defect-only patches, larger input size, focal loss, oversampling) were not run.
 2. **Blade-level independence**: no blade identifiers exist, so images of the same physical blade may cross splits, potentially inflating performance; this cannot be quantified with the available metadata.
-3. **Chord-wise exclusion**: leading/trailing-edge classification was unreliable; only span-wise (tip/mid/root) scoring was adopted.
+3. **Chord-wise exclusion**: leading/trailing-edge classification was unreliable; only row-band (tip/mid/root) scoring was adopted.
 4. **Weight subjectivity**: class and region weights are practitioner-informed priors, not calibrated against repair outcomes. The tip–mid margin is narrow and inverts under ±50% tip-weight perturbation (Section 4.4).
 5. **Single dataset and annotation dependency**: only the DTU/Nordtank dataset (one turbine type, 301 annotated images) was used; generalization to other turbine types and imaging conditions is untested. Detection results are also bounded by the annotation quality of Gohar et al. [2], for which inter-annotator agreement was not assessed. Validation on other public datasets is left for future work.
 6. **No temporal tracking**: 2017 and 2018 images lack spatial correspondence; year-wise score differences (Table 5) are cross-sectional, not longitudinal.
