@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>風車ブレードのしくみ</title>
+<meta name="claude:search" content="風車のブレード（羽根）の大きさ、回るしくみ、内部の空間とスパー（主桁）の構造、表面から内側への層、材料、製造工程、傷みやすい場所、雷が受雷部から地面へ流れる道筋、受雷部の形・材料・交換と補修を、専門外の人向けに図で説明する解説ページ。断面図・層の図・雷の通り道を段階ごとにたどれる図と用語集があり、各説明に公開資料の出典が付いている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&family=Noto+Serif+JP:wght@600&display=swap">
+<style>
+/* VOICE everyday learning: calm, exact, plain words for non-specialists
+   IDEA an engineering plate: a turbine drawn to scale, then cut open like a technical cutaway poster
+   PICTURE the turbine at true proportions (NREL 5MW) turning at rated speed; then a blade cross-section, a process route, a damage map
+   COLOUR deep prussian sky band for the opening, white plate below, carmine only for damage and bond lines
+   TYPE Noto Serif JP 600 for headings, Noto Sans JP for text
+   LAYOUT laptop: drawing left, title and key figures right; phone: title, drawing, figures stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf0);--mute:light-dark(#4a5260,#a9b1be);--pr:light-dark(#0b4f8a,#7fb2e0);--deep:light-dark(#0b4f8a,#0a2742);--cr:light-dark(#c1121f,#ff7070);--line:light-dark(#d5dae1,#2b313b);--panel:light-dark(#f2f5f8,#161c25);--fill:light-dark(#e6edf4,#1d2632)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;letter-spacing:-.01em;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 14px}
+h2{font-size:clamp(24px,3.2vw,32px);margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:42em}
+a{color:var(--pr)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--deep);color:#fff}
+.hero a{color:#cfe3f7}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.lead{font-size:18px;color:#e3edf7}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px 20px;margin:22px 0 10px;padding:0}
+.figs li{list-style:none;border-top:1px solid rgba(255,255,255,.35);padding-top:8px}
+.figs b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Noto Serif JP",serif;white-space:nowrap}
+.figs span{font-size:14px;color:#d6e4f2}
+.note{font-size:13px;color:var(--mute)}
+.hero .note{color:#c4d6e8}
+.turb{width:100%;height:auto;max-height:560px;display:block}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:600px;width:100%;height:auto;display:block}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{font-size:15px;font-family:"Noto Sans JP",sans-serif;color:var(--pr)}
+.card.strict h3{color:var(--cr)}
+.card p{font-size:15px;margin:0}
+ul.facts{padding-left:1.2em;margin:0}
+ul.facts li{margin-bottom:10px}
+.src{font-size:13px;color:var(--mute);white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin:20px 0 8px;padding:0;counter-reset:s}
+.steps li{list-style:none;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.steps svg{width:100%;height:auto;max-height:110px;display:block;margin-bottom:8px}
+.steps h3::before{counter-increment:s;content:counter(s) "．";color:var(--pr)}
+.steps p{font-size:15px;margin:0}
+dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}
+dl.gl dt{font-weight:600}
+dl.gl dd{margin:0}
+ol.refs li{margin-bottom:10px;overflow-wrap:anywhere}
+.turb text,.diag text{font-family:"Noto Sans JP",sans-serif}
+.diag text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#rotor{transform-box:view-box;transform-origin:230px 290px;animation:spin 4.96s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#rotor{animation:none}}
+h3.sub{font-size:22px;margin:48px 0 12px}
+.lgrid{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.scroll #lsvg{min-width:440px;max-width:620px;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ctrl button{min-height:44px;padding:0 18px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.ctrl #lgo{background:var(--cr);border-color:var(--cr);color:var(--bg)}
+.ctrl button:focus-visible,ol.lsteps li:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+ol.lsteps{list-style:none;padding:0;margin:0;counter-reset:l}
+ol.lsteps li{padding:8px 10px;border-radius:8px;margin-bottom:2px;font-size:15px;cursor:pointer}
+ol.lsteps li::before{counter-increment:l;content:counter(l);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);font-size:12px;margin-right:6px;vertical-align:1px}
+ol.lsteps li.on{background:var(--fill)}
+ol.lsteps li.on::before{background:var(--cr);border-color:var(--cr);color:var(--bg)}
+#lst circle{fill:var(--bg);stroke:var(--mute);stroke-width:2}
+#lst .num{font-size:12px;font-weight:600;stroke:none;fill:var(--ink)}
+#lst g.on circle{fill:var(--cr);stroke:var(--cr)}
+#lst g.on .num{fill:var(--bg)}
+@media(max-width:820px){.hgrid,.two{grid-template-columns:minmax(0,1fr)}.hgrid .draw{order:2}.hgrid .txt{order:1}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap hgrid">
+  <div class="draw">
+   <svg class="turb" viewBox="0 70 460 510" role="img" aria-label="ハブの高さ90メートル、回転の直径126メートルの風車を同じ縮尺で描いた図。ブレードは定格時の速さで回っている">
+    <defs>
+     <linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9cde0"/></linearGradient>
+     <path id="bl" d="M-4.5,-6 C-13,-30 -14,-52 -11,-70 C-8,-110 -4,-150 -1.5,-189 L1.5,-189 C3,-150 6,-110 8,-70 C10,-52 9,-30 4.5,-6 Z"/>
+    </defs>
+    <circle cx="230" cy="290" r="189" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-dasharray="4 6"/>
+    <path d="M222,560 L226,296 L234,296 L238,560 Z" fill="url(#tw)"/>
+    <rect x="150" y="558" width="160" height="6" rx="3" fill="#ffffff" fill-opacity=".45"/>
+    <rect x="216" y="280" width="48" height="20" rx="6" fill="#e9f1f8"/>
+    <g id="rotor">
+     <use href="#bl" transform="translate(230 290)" fill="#ffffff"/>
+     <use href="#bl" transform="translate(230 290) rotate(120)" fill="#ffffff"/>
+     <use href="#bl" transform="translate(230 290) rotate(240)" fill="#ffffff"/>
+    </g>
+    <circle cx="230" cy="290" r="7" fill="#cfe0f0" stroke="#0b4f8a" stroke-width="1.5"/>
+    <line x1="444" y1="290" x2="444" y2="560" stroke="#ffffff" stroke-opacity=".8"/>
+    <line x1="438" y1="290" x2="450" y2="290" stroke="#ffffff" stroke-opacity=".8"/>
+    <line x1="438" y1="560" x2="450" y2="560" stroke="#ffffff" stroke-opacity=".8"/>
+    <text x="436" y="430" fill="#ffffff" font-size="15" text-anchor="end">ハブの高さ 90 m</text>
+    <text x="230" y="92" fill="#ffffff" font-size="15" text-anchor="middle">回転の直径 126 m</text>
+   </svg>
+  </div>
+  <div class="txt">
+   <h1>風車ブレードのしくみ</h1>
+   <p class="lead">風車の羽根（ブレード）は、ガラス繊維を樹脂で固めた中空の大きな翼です。風を回転に変える形、しなりに耐える内部の骨組みと表面の層、型に繊維を並べて樹脂を吸い込ませる作り方、雷を地面へ逃がす道筋を、順に説明します。</p>
+   <ul class="figs">
+    <li><b>61.5 m</b><span>ブレード1本の長さ</span></li>
+    <li><b>17.7 t</b><span>ブレード1本の重さ（17,740 kg）</span></li>
+    <li><b>80 m/s</b><span>定格運転時の先端の速さ（時速 約290 km）</span></li>
+    <li><b>約5 秒</b><span>定格運転時の1回転（毎分12.1回転）</span></li>
+   </ul>
+   <p class="note">数値は研究で広く使われる標準モデル（NREL 5MW、出典3）の値です。実際の風車は機種ごとに違います。図はこのモデルを同じ縮尺で描き、定格時の速さで回しています。図は風上（正面）から見た向きで、今の大型風車と同じ時計回りです（出典38）。</p>
+  </div>
+ </div>
+</header>
+
+<nav class="nav" aria-label="ページ内の節"><a href="#turn">回るしくみ</a><a href="#inside">中の構造</a><a href="#spar">スパー</a><a href="#layers">表面からの層</a><a href="#material">材料</a><a href="#make">作り方</a><a href="#damage">傷みやすい場所</a><a href="#lightning">雷の通り道</a><a href="#receptor">受雷部</a><a href="#words">用語</a><a href="#refs">出典</a></nav>
+
+<main>
+<section class="band" id="turn">
+ <div class="wrap two">
+  <div>
+   <h2>翼の形が、風を回る力に変える</h2>
+   <p>ブレードの断面は飛行機の翼と同じ形（翼型）をしています。風が当たると、翼を横へ押す力（揚力）が生まれ、その力がブレードを回転の向きへ押します。3枚のブレードを付けた中心（ハブ）が回り、その奥の発電機を回します。</p>
+   <div class="pair">
+    <div class="card"><h3>たとえ</h3><p>走る車の窓から手のひらを少し傾けて出すと、手が上へ持ち上げられます。翼型は、この持ち上げる力を効率よく生む形です。</p></div>
+    <div class="card strict"><h3>ただし（正確には）</h3><p>ブレードは自分も動いているので、当たる風は「吹いてくる風」と「ブレードが進むことで当たる風」を合わせた向きになります。先端ほど速く動くため、翼は根元から先端へねじってあります（出典3にねじれ角の分布が定義されています）。また風車は、ブレードの角度（ピッチ）を変えて受ける力を調整します（出典3の標準モデルの制御方式は「可変速・ピッチ制御」）。</p></div>
+   </div>
+   <p><b>回る向き</b>：今の数メガワット級の風車は、すべて正面（風上側）から見て時計回りです。ナセルの上から前を向いて見ると、反時計回りに見えます。昔の粉ひき風車は反時計回りで、1970年代のブレードのメーカーには両方の向きがありましたが、市場の成り行きで時計回りがほとんどになりました。<span class="src">出典38 §1</span></p>
+   <p class="note">風が回す力に変わる理屈と、ピッチで力を調整するという説明は、出典の外の一般的な説明です（出典3で確かめたのは、ねじれ角の分布があることと制御方式の名前です）。</p>
+  </div>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 600 300" role="img" aria-label="翼型の断面に風が当たり、横へ押す揚力が生まれ、その一部が回転の向きの力になることを示す図">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>
+    <path d="M150,170 C150,140 210,122 280,122 C360,122 440,148 520,168 C440,176 360,186 280,190 C210,192 150,190 150,170 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="2"/>
+    <g style="color:var(--mute)"><line x1="30" y1="240" x2="140" y2="190" stroke="currentColor" stroke-width="3" marker-end="url(#ar)"/></g>
+    <text x="24" y="268">翼に当たる風</text>
+    <g style="color:var(--pr)"><line x1="300" y1="150" x2="255" y2="50" stroke="currentColor" stroke-width="4" marker-end="url(#ar)"/><line x1="300" y1="150" x2="200" y2="150" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ar)"/></g>
+    <text x="266" y="40">揚力（横へ押す力）</text>
+    <text x="70" y="140">回転の向きの力</text>
+    <text x="440" y="214">前縁は左、後縁は右</text>
+   </svg>
+   <figcaption>ブレードの断面を根元側から見た模式図。矢印の長さは大きさを表していません。</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="inside" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>中は空洞で、上下の板と間の壁が骨組みになる</h2>
+  <p>ブレードの中は空洞です。上下2枚の外殻を、内部の壁（シアウェブ）がつなぎます。壁が2枚なら、断面の中は「前縁側」「2枚の壁の間（箱）」「後縁側」の3つの空間に仕切られます。</p>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 680 330" role="img" aria-label="ブレードの断面図。上下2枚の外殻、外殻の内側の厚い板であるスパーキャップ、上下をつなぐ2枚のシアウェブ、外殻の芯材、接着線の位置を示す。2枚のシアウェブで、中の空洞は前縁側、箱の中、後縁側の3つに分かれる">
+    <defs><pattern id="hx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--mute)" stroke-width="1.6"/></pattern></defs>
+    <path d="M60,150 C60,95 165,66 270,66 C420,66 540,112 640,156 C540,168 420,190 270,196 C165,200 60,192 60,150 Z" fill="url(#hx)" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M78,150 C80,108 172,82 270,82 C410,82 520,120 612,154 C520,160 410,176 270,181 C172,184 80,178 78,150 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>
+    <rect x="232" y="66" width="96" height="17" fill="var(--pr)"/>
+    <rect x="232" y="179" width="96" height="17" fill="var(--pr)"/>
+    <rect x="244" y="83" width="9" height="96" fill="var(--pr)" fill-opacity=".75"/>
+    <rect x="307" y="83" width="9" height="96" fill="var(--pr)" fill-opacity=".75"/>
+    <g fill="var(--cr)"><circle cx="62" cy="150" r="5"/><circle cx="638" cy="156" r="5"/><circle cx="248" cy="85" r="4"/><circle cx="311" cy="85" r="4"/><circle cx="248" cy="178" r="4"/><circle cx="311" cy="178" r="4"/></g>
+    <g stroke="var(--mute)" fill="none"><path d="M280,66 L300,30"/><path d="M262,197 L232,236"/><path d="M314,170 L380,276"/><path d="M150,79 L120,40"/><path d="M62,150 L40,236"/><path d="M638,156 L610,236"/><path d="M450,110 L470,60"/></g>
+    <g font-size="12" style="fill:var(--pr)"><text x="96" y="148">前縁側の空間</text><text x="280" y="134" text-anchor="middle">箱の中</text><text x="420" y="146">後縁側の空間</text></g>
+    <text x="304" y="28">スパーキャップ（上）</text>
+    <text x="242" y="252" text-anchor="end">スパーキャップ（下）</text>
+    <text x="384" y="292">シアウェブ（2枚）</text>
+    <text x="40" y="36">外殻（負圧面側）</text>
+    <text x="476" y="56">外殻の芯材（サンドイッチ）</text>
+    <text x="12" y="254">前縁の接着線</text>
+    <text x="540" y="254">後縁の接着線</text>
+    <text x="16" y="320">風を受ける側（圧力面）は下</text>
+   </svg>
+   <figcaption>断面の模式図（寸法は正確ではありません）。赤い点は部品どうしを接着でつないだ線です。3つの空間の数は、図の形から数えたもので、資料の呼び名ではありません。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:22px">
+   <ul class="facts">
+    <li><b>外殻（シェル）</b>：上下2枚で翼の形を作ります。繊維の板の間に発泡材やバルサ材をはさんだサンドイッチ構造で、主に薄い板がへこむように壊れる「座屈」に耐えるよう設計されます。<span class="src">出典1 §2.1・§2.2</span></li>
+    <li><b>スパーキャップとシアウェブ</b>：風に押されて前後にしなる曲げを受け持ちます。運転中は、風を受ける側の板は引っ張られ、反対側の板は押し縮められることを繰り返します。内部の壁は1枚から数枚、または箱形の梁の場合もあります。<span class="src">出典1 §2.1</span></li>
+    <li><b>前縁と後縁</b>：重力などによる回転面内の曲げを受け持ちます。<span class="src">出典1 §2.1</span></li>
+    <li><b>仕切りの数と範囲</b>：このページの標準モデルのブレードを構造まで定義した研究用モデル（61.5 m）は、ウェブ2枚の箱形です。ウェブは根元から1.37 mの位置で始まり、60.13 mで終わります。その外側（根元の円筒の一部と先端の近く）は仕切りの無い1つの空洞です。15 MW級の研究用モデル（ブレード117 m）もウェブ2枚で、長さの10%〜95%の範囲にあります。10 MW級の研究用モデルには、後縁の近くに3枚目のウェブがあり（根元から21.8 mより先）、その区間では空間が4つになります。<span class="src">出典12 p.22・p.47・出典14 §2.2・出典13 §4.1.2</span></li>
+    <li><b>根元</b>：ボルトでハブにつながる円筒の部分です。ここから翼の形へ移る区間は、傷みやすい場所の一つです。<span class="src">出典2 §2.2・§3.6</span></li>
+   </ul>
+   <div>
+    <div class="pair" style="margin-top:0">
+     <div class="card"><h3>たとえ</h3><p>建物の鉄骨（H形鋼）と同じ考え方です。上下の厚い板が曲げを受け、間の壁が上下をつなぎます。</p></div>
+     <div class="card strict"><h3>ただし（正確には）</h3><p>ブレードでは上下の板は外殻と一体に作られ、部品どうしは溶接ではなく接着でつながります。2022年の総説は、ブレードの強さと耐久性は接着部や層の境目の強さに大きく左右されると結論しています。<span class="src">出典2 要旨</span></p></div>
+    </div>
+    <p>大型化するほど重さが効いてきます。長いブレードはしなりも大きく、塔に当たらないための硬さも求められます。そのため材料には「軽くて硬い」ことが重視されます。運転期間は20〜25年が想定され、その間の繰り返し荷重は1億回を超えます。<span class="src">出典1 §2.1</span></p>
+   </div>
+  </div>
+
+  <h3 class="sub" id="spar">スパー（主桁）の中身</h3>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 800 330" role="img" aria-label="左はスパーの拡大図。上下の外殻の中に厚いスパーキャップがあり、その両側の外殻には芯材が入る。2枚のシアウェブは繊維の板で芯材をはさんだ板で、上下のスパーキャップに接着されている。右は2つの作り方の比較。Aは外殻にスパーキャップを作り込みウェブを接着する方式、Bはスパーキャップとウェブを箱形の桁として先に作り、外殻を接着する方式">
+    <defs><pattern id="core" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--mute)" stroke-width="1.4"/></pattern></defs>
+    <g stroke="var(--ink)" stroke-width="1.2">
+     <rect x="20" y="70" width="380" height="5" fill="var(--fill)"/><rect x="20" y="75" width="100" height="22" fill="url(#core)"/><rect x="300" y="75" width="100" height="22" fill="url(#core)"/><rect x="120" y="75" width="180" height="22" fill="var(--pr)"/><rect x="20" y="97" width="380" height="5" fill="var(--fill)"/>
+     <rect x="20" y="248" width="380" height="5" fill="var(--fill)"/><rect x="20" y="253" width="100" height="22" fill="url(#core)"/><rect x="300" y="253" width="100" height="22" fill="url(#core)"/><rect x="120" y="253" width="180" height="22" fill="var(--pr)"/><rect x="20" y="275" width="380" height="5" fill="var(--fill)"/>
+     <rect x="140" y="106" width="20" height="138" fill="url(#core)"/><rect x="260" y="106" width="20" height="138" fill="url(#core)"/>
+    </g>
+    <g fill="var(--ink)"><rect x="140" y="106" width="3" height="138"/><rect x="157" y="106" width="3" height="138"/><rect x="260" y="106" width="3" height="138"/><rect x="277" y="106" width="3" height="138"/></g>
+    <g fill="var(--cr)"><rect x="136" y="102" width="28" height="4"/><rect x="256" y="102" width="28" height="4"/><rect x="136" y="244" width="28" height="4"/><rect x="256" y="244" width="28" height="4"/></g>
+    <g stroke="var(--mute)" fill="none"><path d="M120,58 L300,58 M120,52 L120,64 M300,52 L300,64"/><path d="M60,86 L60,130"/><path d="M380,72 L410,40"/><path d="M380,100 L410,130"/><path d="M280,175 L320,175"/><path d="M164,246 L200,300"/></g>
+    <text x="210" y="46" text-anchor="middle">スパーキャップ（幅600 mmの例）</text>
+    <text x="24" y="146">芯材入りの外殻</text>
+    <text x="414" y="36" font-size="12">外側の繊維の板</text>
+    <text x="414" y="140" font-size="12">内側の繊維の板</text>
+    <text x="324" y="170">シアウェブ</text>
+    <text x="324" y="188" font-size="12">繊維の板＋芯材</text>
+    <text x="204" y="316" style="fill:var(--cr)">接着</text>
+    <line x1="510" y1="10" x2="510" y2="320" stroke="var(--line)"/>
+    <text x="530" y="28">A　外殻に作り込み、ウェブを接着</text>
+    <ellipse cx="655" cy="96" rx="120" ry="40" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+    <rect x="630" y="56" width="52" height="7" fill="var(--pr)"/><rect x="630" y="129" width="52" height="7" fill="var(--pr)"/>
+    <rect x="633" y="63" width="6" height="66" fill="var(--mute)"/><rect x="673" y="63" width="6" height="66" fill="var(--mute)"/>
+    <g fill="var(--cr)"><circle cx="636" cy="64" r="4"/><circle cx="676" cy="64" r="4"/><circle cx="636" cy="128" r="4"/><circle cx="676" cy="128" r="4"/></g>
+    <text x="530" y="186">B　箱形の桁を先に作り、外殻を接着</text>
+    <ellipse cx="655" cy="256" rx="120" ry="40" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+    <g fill="var(--pr)"><rect x="630" y="216" width="52" height="7"/><rect x="630" y="289" width="52" height="7"/><rect x="633" y="223" width="6" height="66"/><rect x="673" y="223" width="6" height="66"/></g>
+    <g fill="var(--cr)"><rect x="628" y="213" width="56" height="3"/><rect x="628" y="296" width="56" height="3"/></g>
+   </svg>
+   <figcaption>左：スパーの拡大図（模式図。厚さの比は正確ではありません）。青がスパーキャップ、斜線が芯材、赤が接着です。右：作り方の比較。Aでは赤の接着はウェブの端だけですが、Bでは桁の上下の面全体が外殻との接着面になります。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:18px">
+   <ul class="facts">
+    <li><b>スパーキャップ</b>：長さ方向にそろえた繊維（一方向材）を何十枚も重ねた厚い板です。翼の最も厚い位置に置き、上下の板の間隔を大きくとって、風に押される向きの曲げに最も強くなるようにします。<span class="src">出典13 §4.1.2</span></li>
+    <li><b>61.5 mモデルの例</b>：スパーキャップは炭素繊維で幅600 mmです。1枚0.47 mmの層が、最も多い所（根元から約7〜22 m）で約90枚、厚さにして約42 mm重なり、先端へ向けて減ります。ガラス繊維でスパーキャップを作る設計もあります。<span class="src">出典12 p.16・p.21–22・出典13 §4.1.2・出典15 p.17</span></li>
+    <li><b>芯材の無い所</b>：スパーキャップの部分には芯材が入りません。その両側の外殻（前縁側・後縁側のパネル）は芯材入りのサンドイッチです。<span class="src">出典12 p.21</span></li>
+    <li><b>シアウェブ</b>：2方向に繊維を並べた布（二軸材）を両面に2枚ずつ貼り、厚さ50 mmのフォームをはさんだサンドイッチの板です。<span class="src">出典12 p.22</span></li>
+   </ul>
+   <ul class="facts">
+    <li><b>組み立て</b>：大型ブレードの基本の作り方は、外殻2枚・ウェブ2枚・根元の金物を接着で1本にするものです。1.5 MW機のブレードの試算では、ウェブと外殻の接着線は合計約67 m（平均の幅8 cm）でした。<span class="src">出典15 p.43–44</span></li>
+    <li><b>Aの方式とBの方式</b>：Aは外殻を作るときにスパーキャップを一緒に作り込み、別に作ったウェブを接着します。Bは、スパーキャップごと箱形の桁を別に作って固め、外殻を接着します。2002年の報告書は、Bを一部のメーカーが商用ブレードで使っているとし、同じ1.5 MW機の試算で接着面積が約5.4 m²から約25 m²に増えると書いています。炭素繊維の桁は外殻と別の工程で作ることが一般的、とする報告もあります。<span class="src">出典15 p.44・出典12 p.17</span></li>
+    <li><b>ウェブの接着がはがれると</b>：ウェブが外殻からはがれて座屈すると、ブレードが崩れることがあります。<span class="src">出典2 §2.2</span></li>
+    <li><b>根元のボルト</b>：円筒の壁に直角に横ボルトを通し、ハブからの長いボルトをそこへ掛ける方式（T形ボルト）と、壁に埋め込んだ金具（インサート）に長いボルトをねじ込む方式があります。金具を積層のときに埋め込むと、根元の壁を薄くできます。<span class="src">出典18 §7.2.3–7.2.4</span></li>
+   </ul>
+  </div>
+  <p class="note">61.5 mモデル（出典12）は研究用に構造を定義したもので、報告書自身が「そのまま製造できるよう詰めた設計ではない」と書いています。枚数は報告書の図1からの読み取りで、おおよその値です。実際のブレードの材料・枚数・ウェブの数はメーカーと機種で違います。</p>
+ </div>
+</section>
+
+<section class="band" id="layers">
+ <div class="wrap">
+  <h2>表面から内側へ：被覆、繊維の板、芯材、繊維の板</h2>
+  <p>外殻を表面から順にはがしていくと、薄い被覆、繊維の板、芯材（フォームやバルサ）、もう一度繊維の板、と重なっています。場所によって中身が変わり、スパーキャップの部分では芯材の代わりに厚い一方向材が入ります。</p>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 720 300" role="img" aria-label="外殻の層を表面から内側へ並べた図。前縁側と後縁側のパネル部では、被覆、外側の繊維の板、芯材、内側の繊維の板の順。スパーキャップ部では芯材の代わりに一方向材の厚い板が入る。前縁保護をした所では、積層板の上にパテ、プライマー、保護塗膜が重なる（パテとプライマーは入れない場合もある）">
+    <defs><pattern id="core2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--mute)" stroke-width="1.4"/></pattern></defs>
+    <text x="20" y="40" font-size="12" style="fill:var(--mute)">表面（外）</text>
+    <text x="20" y="268" font-size="12" style="fill:var(--mute)">内側（空洞）</text>
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--mute)"/></marker></defs>
+    <path d="M70,52 L70,250" stroke="var(--mute)" marker-end="url(#ar2)"/>
+    <text x="180" y="22" text-anchor="middle">パネル部</text>
+    <g stroke="var(--ink)" stroke-width="1"><rect x="110" y="40" width="140" height="10" fill="var(--cr)" fill-opacity=".35"/><rect x="110" y="56" width="140" height="22" fill="var(--fill)"/><rect x="110" y="84" width="140" height="110" fill="url(#core2)"/><rect x="110" y="200" width="140" height="22" fill="var(--fill)"/></g>
+    <text x="410" y="22" text-anchor="middle">スパーキャップ部</text>
+    <g stroke="var(--ink)" stroke-width="1"><rect x="340" y="40" width="140" height="10" fill="var(--cr)" fill-opacity=".35"/><rect x="340" y="56" width="140" height="22" fill="var(--fill)"/><rect x="340" y="84" width="140" height="110" fill="var(--pr)"/><rect x="340" y="200" width="140" height="22" fill="var(--fill)"/></g>
+    <text x="630" y="22" text-anchor="middle">前縁保護をした所</text>
+    <g stroke="var(--ink)" stroke-width="1"><rect x="560" y="40" width="140" height="22" fill="var(--cr)" fill-opacity=".55"/><rect x="560" y="66" width="140" height="17" fill="var(--panel)" stroke-dasharray="4 3"/><rect x="560" y="87" width="140" height="18" fill="var(--bg)" stroke-dasharray="4 3"/><rect x="560" y="109" width="140" height="113" fill="var(--fill)"/></g>
+    <g font-size="12">
+     <text x="256" y="49">被覆</text>
+     <text x="256" y="71">繊維の板</text>
+     <text x="256" y="143">芯材</text>
+     <text x="256" y="215">繊維の板</text>
+     <text x="410" y="143" text-anchor="middle" style="fill:var(--bg);stroke:none">一方向材</text>
+     <text x="630" y="56" text-anchor="middle">保護塗膜</text>
+     <text x="630" y="79" text-anchor="middle">プライマー</text>
+     <text x="630" y="101" text-anchor="middle">パテ</text>
+     <text x="630" y="170" text-anchor="middle">積層板</text>
+    </g>
+    <text x="700" y="246" font-size="12" text-anchor="end" style="fill:var(--mute)">点線の層は入れない場合もある</text>
+   </svg>
+   <figcaption>外殻の層の模式図（厚さの比は正確ではありません）。左と中央は研究用の61.5 mモデルの層の組み合わせ、右は前縁保護の論文が述べる重ね方です。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:18px">
+   <ul class="facts">
+    <li><b>被覆</b>：作り方は2通りあります。型の内側に最初に薄く塗っておき、その上に繊維を並べる方法（型の中で塗る。ゲルコート）と、型から出した後に塗装や吹き付けをする方法です。前者は母材と似たエポキシやポリエステル、後者はポリウレタン系など柔らかい材料も選べます。両方を組み合わせるメーカーも多くあります。<span class="src">出典16 §2.1–2.2・出典17 p.3</span></li>
+    <li><b>呼び名に注意</b>：メーカーの工程は公開されないことが多く、表面の被覆は、材料や塗り方に関係なくまとめて「ゲルコート」と呼ばれることがある、と指摘されています。<span class="src">出典17 p.3</span></li>
+    <li><b>繊維の板</b>：61.5 mモデルの外皮は、3方向に繊維を並べた布（三軸材、1枚0.94 mm）です。根元の約9 mまでは、同じ布を追加で重ねて厚くしています。<span class="src">出典12 p.16・p.21</span></li>
+    <li><b>芯材</b>：61.5 mモデルでは密度200 kg/m³のフォームで、前縁側のパネルで約20 mm、後縁側のパネルで最大約90 mmです（図からの読み取り）。前縁・後縁の端から100 mmの範囲には芯材を入れません。ほかの研究用モデルではバルサを使うものもあります。<span class="src">出典12 p.16・p.21–22・出典13 §4.1.1</span></li>
+   </ul>
+   <ul class="facts">
+    <li><b>前縁保護の重ね方</b>：削れやすい前縁には、型から出した後に保護塗膜を塗ります。積層板と塗膜の間にパテを入れるメーカーや、パテと塗膜の間に密着をよくするプライマーを入れるメーカーがあります。<span class="src">出典16 §2.2</span></li>
+    <li><b>層は少ない方がよい</b>：層の境目が多いと、雨粒の衝撃で境目からはがれ、削れが早まることがあるため、層の少ない施工が勧められています。<span class="src">出典16 §2.2</span></li>
+    <li><b>補修</b>：前縁の損傷の補修は、プライマー系の層とパテで表面をならして固め、平らな面に戻す方法が最も多い、とされています。<span class="src">出典16 §2.2</span></li>
+    <li><b>被覆の厚さ</b>：資料によって値が違います。61.5 mモデルのゲルコートは0.05 mm、塗膜の試験片では型の中で塗る層を0.3 mmとしています。<span class="src">出典12 p.16・出典16 §2.2</span></li>
+   </ul>
+  </div>
+  <div class="pair">
+   <div class="card"><h3>たとえ</h3><p>家の壁を塗り直すときと同じ順番です。下地の凹みをパテで埋め、密着をよくする下塗り（プライマー）をしてから、仕上げの塗料を塗ります。</p></div>
+   <div class="card strict"><h3>ただし（正確には）</h3><p>パテとプライマーを重ねる順番を論文で確かめられたのは、前縁保護と補修についてだけです。ブレード全体の塗装の工程の順番は、今回読んだ資料には書かれていません。型の中でゲルコートを塗る方法は、成形と一緒に被覆ができるので、被覆の工程が簡単になり費用も下がる、とされています。<span class="src">出典16 §2.2</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="material">
+ <div class="wrap two">
+  <div>
+   <h2>ガラス繊維を樹脂で固めた材料（FRP）</h2>
+   <ul class="facts">
+    <li><b>繊維</b>：主にEガラス繊維（電気を通しにくいガラス）です。大型ブレードの一部では、スパーキャップに炭素繊維も使われます。<span class="src">出典1 §3.1</span></li>
+    <li><b>樹脂</b>：エポキシ樹脂が最も多く使われます。初期はポリエステル樹脂でした。<span class="src">出典1 §3.2</span></li>
+    <li><b>割合</b>：ガラス繊維とエポキシの材料は、重さで最大75%がガラスです。<span class="src">出典1 §3.1</span></li>
+    <li><b>芯材</b>：外殻のサンドイッチには発泡樹脂やバルサ材を使います。<span class="src">出典1 §2.2</span></li>
+    <li><b>前縁の保護</b>：雨や砂で削れる前縁には、保護テープ、塗装、柔らかい被せ物（ソフトシェル）などの対策があります。<span class="src">出典4 §8</span></li>
+   </ul>
+  </div>
+  <div class="pair" style="margin-top:0;align-self:center">
+   <div class="card"><h3>たとえ</h3><p>鉄筋コンクリートに近い考え方です。引っ張りに強い繊維を、形を保つ樹脂で固めます。</p></div>
+   <div class="card strict"><h3>ただし（正確には）</h3><p>繊維は向きによって強さが大きく変わります。ブレードには、長さ方向に繊維をそろえた布が主に使われ、根元を厚く先端を薄くするため、布の多くは根元から途中までで終わらせます（この終わり目を「プライドロップ」と呼びます）。<span class="src">出典1 §2.2</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="make" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>型に繊維を並べ、真空で樹脂を吸い込ませて作る</h2>
+  <p>今の大型ブレードで最も一般的な作り方は、真空を使って樹脂を染み込ませる方法（VARTM、真空樹脂含浸）です。上下の外殻と内部の骨組みを別々に作り、最後に接着して1本にします。昔は開いた型の上で、はけやローラーで樹脂を手で塗り込んでいました。<span class="src">出典1 §2.2</span></p>
+  <ol class="steps" id="steps">
+   <li><h3>型に材料を並べる</h3><p>上下の外殻ごとの型に、乾いた繊維の布（主に長さ方向にそろえたもの）と、サンドイッチ用の発泡材やバルサ材を重ねます。根元は厚く、先端に向けて薄くします。型の中で表面の被覆を作る方法では、先に型の内側へゲルコートを薄く塗っておきます。 <span class="src">出典1 §2.2・出典16 §2.1</span></p></li>
+   <li><h3>袋で覆って空気を抜く</h3><p>全体を真空用の袋で覆って密閉し、中の空気を抜きます。 <span class="src">出典1 §2.2</span></p></li>
+   <li><h3>樹脂を吸い込ませる</h3><p>さらさらの樹脂が真空に引かれて流れ込み、繊維のすき間に染み込みます。根元の部分は固めた後で厚さ50〜60 mmを超えます。 <span class="src">出典1 §2.2</span></p></li>
+   <li><h3>固める</h3><p>樹脂は常温で固まります。場合によっては、温めてさらに固めます。 <span class="src">出典1 §2.2</span></p></li>
+   <li><h3>組み合わせて接着する</h3><p>上下の外殻と、内部の壁（シアウェブ）や箱形の梁を接着して1本にします。厚い接着部は、70 m級のブレードで30 cmに達する例があります。 <span class="src">出典1 §2.2・出典2 §3.4</span></p></li>
+   <li><h3>検査して手直しする</h3><p>出来上がったブレードを検査し、見つかった製造時の欠陥を補修します。 <span class="src">出典1 §2.2</span></p></li>
+  </ol>
+  <p>作る途中では、曲面にできる繊維のしわ、樹脂の行き渡らない部分、接着線に閉じ込められた気泡などの欠陥が起こりえます。大きなブレードは材料の価値が大きいので、見つかった欠陥は捨てずに補修されます。こうした製造時の欠陥は、運転中の壊れ方にも関わります。<span class="src">出典1 §2.2・出典2 要旨</span></p>
+ </div>
+</section>
+
+<section class="band" id="damage">
+ <div class="wrap">
+  <h2>傷みやすいのは、先端と前縁、形や厚さの変わり目、接着線</h2>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 760 230" role="img" aria-label="ブレードを上から見た図。先端側の前縁、先端、根元の円筒から翼への移り目、後縁の接着線が傷みやすい場所として示されている">
+    <defs><pattern id="hz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--cr)" stroke-width="1.8"/></pattern></defs>
+    <path d="M30,92 L70,90 C120,52 170,44 220,48 C420,64 600,98 720,108 L722,112 C600,120 420,130 220,140 C170,142 120,136 70,134 L30,132 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="70" y="50" width="70" height="92" fill="url(#hz)" fill-opacity=".55"/>
+    <path d="M440,129 C560,122 660,115 722,112" fill="none" stroke="var(--cr)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M220,48 C420,64 600,98 720,108" fill="none" stroke="var(--cr)" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <path d="M712,84 L700,100 L710,100 L698,118" fill="none" stroke="var(--cr)" stroke-width="2.5"/>
+    <g stroke="var(--mute)" fill="none"><path d="M105,50 L105,26"/><path d="M580,121 L580,190"/><path d="M706,84 L706,58"/><path d="M400,62 L400,30"/></g>
+    <text x="30" y="20">根元：円筒から翼への移り目</text>
+    <text x="430" y="208">前縁の削れ（先端ほど速く激しい）</text>
+    <text x="636" y="52">先端：落雷</text>
+    <text x="300" y="24">後縁の接着線のはがれ・割れ</text>
+    <text x="30" y="160">根元（ハブ側）</text>
+    <text x="660" y="160">先端</text>
+   </svg>
+   <figcaption>ブレードを風の来る向きから見た模式図。下側のまっすぐに近い縁が前縁、上側のふくらんだ縁が後縁です。赤は傷みやすい場所を示します。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:22px">
+   <ul class="facts">
+    <li><b>前縁の削れ（エロージョン）</b>：雨粒や砂などが高速で当たり、表面が削れます。先端ほど速く動くので激しくなります。最もよく見られ、最も早く現れる損傷で、設置後1〜2年で見られるという調査があります。直さないと発電量が下がり、2022年の総説は5%以上の例に触れています。<span class="src">出典1 §2.3・出典2 §2.2・§3.1</span></li>
+    <li><b>落雷</b>：どのブレードにも雷を逃がす仕組みがありますが、雷を受ける場所のまわりの焦げや割れはよく見られます。<span class="src">出典1 §2.3</span>（仕組みは<a href="#lightning">「雷の通り道」</a>の節）</li>
+    <li><b>接着線・後縁</b>：部品をつないだ接着のはがれや、後縁の割れが起きます。<span class="src">出典2 §2.2・§3.5</span></li>
+    <li><b>形や厚さの変わり目</b>：根元の円筒から翼の形へ移る区間や、布を途中で終わらせた所（プライドロップ）は、力が集中しやすい場所です。<span class="src">出典2 §2.2・§3.2</span></li>
+   </ul>
+   <div>
+    <p>外から見える損傷（前縁の削れ、落雷の痕、後縁の割れ）は写真で見つけやすい一方、内部の接着のはがれや層のはがれは表面に出ないことが多く、見つけにくいとされています。<span class="src">出典1 §2.3</span></p>
+    <p>規模の感覚として、2022年の総説は、世界で約70万枚のブレードが運転中で、年平均で約3,800件の破損があるという推計を引いています。<span class="src">出典2 §1</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="lightning" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>雷の通り道：先端の金属から、塔を伝って地面へ</h2>
+  <p>ブレードの材料（ガラス繊維と樹脂）は電気を通しにくいので、雷を受ける金属の部品（受雷部、レセプター）を先に付けておき、そこから地面までの決まった通り道を用意します。受雷部は、すべての大型風車に付いています。<span class="src">出典7 p.251</span></p>
+  <div class="two lgrid">
+   <figure class="scroll">
+    <svg class="diag" id="lsvg" viewBox="66 12 450 584" role="img" aria-label="風車を横から見た図。雷はブレード先端の受雷部から、ブレードの中の導線、ブレードの付け根、主軸とブラシ、ナセルの台枠、首振りの軸受、タワーを通り、基礎の鉄筋と環状の接地極から大地へ広がる">
+     <defs><pattern id="soil" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="var(--mute)" fill-opacity=".45"/><circle cx="7" cy="8" r="1" fill="var(--mute)" fill-opacity=".45"/></pattern></defs>
+     <rect x="40" y="500" width="600" height="90" fill="url(#soil)"/>
+     <line x1="40" y1="500" x2="640" y2="500" stroke="var(--ink)" stroke-width="1.5"/>
+     <path d="M250,500 L390,500 L408,548 L232,548 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+     <g stroke="var(--mute)" stroke-dasharray="4 4"><line x1="248" y1="512" x2="392" y2="512"/><line x1="242" y1="530" x2="398" y2="530"/></g>
+     <ellipse id="ring" cx="320" cy="522" rx="150" ry="16" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="7 5"/>
+     <path d="M304,212 L336,212 L346,500 L294,500 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+     <path d="M203,160 C201,120 207,70 213,30 L217,30 C223,70 229,120 227,160 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+     <path d="M205,200 C206,228 210,250 213,266 L217,266 C220,250 224,228 225,200 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+     <rect x="238" y="150" width="192" height="56" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+     <path d="M240,158 L206,162 C186,168 186,192 206,198 L240,202 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+     <rect x="202" y="156" width="26" height="6" fill="var(--mute)"/>
+     <rect x="202" y="198" width="26" height="6" fill="var(--mute)"/>
+     <rect x="215" y="176" width="100" height="8" fill="var(--mute)"/>
+     <rect x="258" y="167" width="12" height="8" fill="var(--ink)"/><rect x="258" y="185" width="12" height="8" fill="var(--ink)"/>
+     <rect x="294" y="185" width="10" height="9" fill="var(--ink)"/>
+     <g fill="var(--fill)" stroke="var(--mute)" stroke-dasharray="3 3"><rect x="322" y="164" width="44" height="30" rx="3"/><rect x="374" y="164" width="48" height="30" rx="3"/></g>
+     <rect x="240" y="198" width="188" height="6" fill="var(--ink)"/>
+     <rect x="298" y="206" width="44" height="6" fill="var(--mute)"/>
+     <g fill="var(--ink)"><circle cx="215" cy="32" r="4"/><circle cx="210" cy="72" r="3"/><circle cx="221" cy="100" r="3"/></g>
+     <path id="lp" d="M215,34 L215,160 L215,180 L299,180 L299,201 L320,201 L320,212 L320,500 L320,540" fill="none" stroke="var(--cr)" stroke-width="3.5" stroke-linejoin="round"/>
+     <g id="earth" stroke="var(--cr)" stroke-width="2" opacity="0"><path d="M300,548 L270,580 M320,548 L320,586 M340,548 L370,580 M170,522 L140,552 M470,522 L500,552"/></g>
+     <g stroke="var(--mute)"><line x1="231" y1="32" x2="219" y2="32"/><line x1="231" y1="86" x2="219" y2="86"/><line x1="187" y1="148" x2="202" y2="157"/><line x1="299" y1="128" x2="299" y2="184"/><line x1="362" y1="219" x2="342" y2="210"/></g>
+     <g id="lst">
+      <g data-i="0"><circle cx="242" cy="32" r="11"/><text x="260" y="37">受雷部</text></g>
+      <g data-i="1"><circle cx="242" cy="86" r="11"/><text x="260" y="91">ブレード内の導線</text></g>
+      <g data-i="2"><circle cx="176" cy="142" r="11"/><text x="160" y="126" text-anchor="end">付け根の軸受</text></g>
+      <g data-i="3"><circle cx="299" cy="117" r="11"/><text x="317" y="122">主軸のブラシ→台枠</text></g>
+      <g data-i="4"><circle cx="373" cy="224" r="11"/><text x="391" y="229">首振りの軸受</text></g>
+      <g data-i="5"><circle cx="320" cy="360" r="11"/><text x="356" y="365">タワー</text></g>
+      <g data-i="6"><circle cx="320" cy="566" r="11"/><text x="340" y="586">基礎の鉄筋・環状の接地極</text></g>
+     </g>
+     <text x="344" y="178" font-size="12" text-anchor="middle">増速機</text><text x="398" y="178" font-size="12" text-anchor="middle">発電機</text>
+    </svg>
+    <figcaption>風車を横から見た模式図（大きさの比は正確ではありません）。赤い線が雷の通り道です。点線の箱の増速機と発電機は、典型例では台枠から絶縁されていて、通り道に入りません（出典9 p.24）。</figcaption>
+   </figure>
+   <div>
+    <div class="ctrl"><button type="button" id="lgo">雷を流す</button><button type="button" id="lprev" aria-label="前の段階">前へ</button><button type="button" id="lnext" aria-label="次の段階">次へ</button></div>
+    <ol class="lsteps" id="lsteps">
+     <li data-i="0"><b>受雷部（レセプター）</b>：ブレードの先端や縁に付けた金属の部品です。雷がどこに来るかは決められないため、ブレードの大きさに応じて複数付けるか、傷みやすい先端と縁に付けるのが効果的とされます。<span class="src">出典5 p.11・p.17</span></li>
+     <li data-i="1"><b>ダウンコンダクタ（引き下げ導線）</b>：受雷部からブレードの中を根元まで通した導線です。導線に絶縁電線を使い、受雷部以外に雷が飛びつきにくくした製品もあります。NEDO の指針（2008年）は、導線の太さなどの具体的な規定を、当時の国際規格（IEC/TR 61400-24）に委ねています。<span class="src">出典8 p.4・出典6 p.179・出典7 p.252・出典5 p.17</span></li>
+     <li data-i="2"><b>付け根からハブへ</b>：ブレードは角度を変えるための軸受（ピッチ軸受）でハブにつながっています。電流が軸受を通る設計と、すき間を飛ばす放電部（スパークギャップ）や炭素のブラシで軸受を迂回させる設計があります。<span class="src">出典8 p.4</span></li>
+     <li data-i="3"><b>主軸からナセルの台枠へ</b>：典型例では、ハブから主軸へ流れた電流を、主軸にこすりつけたブラシで受け、ケーブルでナセルの金属の台枠へ渡します。<span class="src">出典9 p.24</span></li>
+     <li data-i="4"><b>ナセルからタワーへ</b>：ナセルが風の向きへ回るための軸受（ヨー軸受）をまたいで渡します。ここに雷用のブラシを描いた構成図があります。<span class="src">出典9 p.46</span></li>
+     <li data-i="5"><b>タワー</b>：鋼管のタワーは、それ自体が雷電流を流す導体として使われます。コンクリートを使うタワーでは、中の鉄筋をつないで同じ役目を持たせます。<span class="src">出典8 p.2–3</span></li>
+     <li data-i="6"><b>接地</b>：基礎の鉄筋と、タワーのまわりに輪の形に埋めた電極（環状接地極）から、電流を大地へ広げます。地面との間の電気の通りやすさ（接地抵抗）は10 Ω未満が通常推奨される、と書く論文があります。<span class="src">出典8 p.4–5・出典11 p.236・p.245</span></li>
+    </ol>
+   </div>
+  </div>
+  <div class="pair">
+   <div class="card"><h3>たとえ</h3><p>建物の避雷針と同じ考え方です。屋根の先の金属で雷を受け、壁に沿わせた導線で地面まで逃がします。</p></div>
+   <div class="card strict"><h3>ただし（正確には）</h3><p>風車は、途中に回る部分が3か所あります（ブレードの付け根、主軸、ナセルの首振り）。回る部分では電気を確実に渡す工夫が要り、軸受を通すか迂回させるかは設計によって違います。EU の研究計画の試験では、直径600 mmのピッチ軸受に20万アンペアを流しても損傷はわずかでした。一方、回転中の軸受は止まっている軸受より傷みやすい、という結果でした。<span class="src">出典10 p.6–7</span></p></div>
+  </div>
+  <div class="two" style="margin-top:8px">
+   <div>
+    <h3>日本海側の冬の雷</h3>
+    <p>日本の冬の雷には、電流の流れる時間が長く、運ぶ電気の量（電荷量）が大きいものがあります。300クーロンを超える観測例があり、通常の夏の雷の100倍を超えるものもあります。夏の雷はほとんどが雲から地上へ向かいますが、冬の雷は地上の高い構造物の先から雲へ向かう放電が多く観測されます。<span class="src">出典5 p.1–2</span></p>
+    <p>NEDO の指針は、北海道南部から山陰にかけての日本海側を「雷対策重点地域」としています。石川県の観測点で2004〜2006年の3冬に測った雷では最大430クーロンでした。そのため、国際規格の最も厳しい保護レベル（300クーロンを想定）では不十分で、500クーロン以上に耐える対策が必要と考える、と書いています（観測期間が3年と短いことも明記されています）。<span class="src">出典5 p.5・p.25</span></p>
+   </div>
+   <div>
+    <h3>受雷部も傷む</h3>
+    <p>冬のエネルギーの大きな雷を受けると、一度の雷で受雷部が大きく損傷することがあります。雷はブレード先端から5 m程度の部分に集中する、という見解も紹介されています。<span class="src">出典7 p.251–252</span></p>
+    <p>受雷部やその近くの焦げ・欠けは、外から写真で見つけやすい損傷の一つです（「傷みやすい場所」の節）。一方、導線の途中の断線やつなぎ目の不良は外から見えないため、電気がつながっているか（導通）を測って調べます。<span class="src">出典28 p.23</span></p>
+   </div>
+  </div>
+
+  <h3 class="sub" id="receptor">受雷部の形・材料・交換</h3>
+  <figure class="scroll">
+   <svg class="diag" viewBox="0 0 760 290" role="img" aria-label="左上は、ブレード先端の表面に金属の円盤を埋め込んだ受雷部。左下は、先端の部分を金属にし、途中にも側面の受雷部を付けた形。どちらも中の導線で根元へつながる。右は、側面の受雷部の断面で、ボルトの頭を翼の表面にそろえ、ねじを翼の中の台座にねじ込み、台座から導線が根元へ向かう">
+    <text x="20" y="22">A　円盤形の受雷部</text>
+    <path d="M40,46 L300,54 C380,58 430,68 450,80 C430,88 380,96 300,100 L40,110 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+    <line x1="40" y1="80" x2="404" y2="80" stroke="var(--cr)" stroke-width="2.5"/>
+    <g fill="var(--mute)" stroke="var(--ink)"><circle cx="404" cy="80" r="7"/><circle cx="300" cy="78" r="7"/></g>
+    <text x="20" y="152">B　先端を金属にし、途中にも側面の受雷部</text>
+    <path d="M40,176 L300,184 C380,188 430,198 450,210 C430,218 380,226 300,230 L40,240 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M390,190 C420,194 438,201 450,210 C438,218 420,224 390,228 Z" fill="var(--mute)" stroke="var(--ink)" stroke-width="1.5"/>
+    <line x1="40" y1="210" x2="392" y2="210" stroke="var(--cr)" stroke-width="2.5"/>
+    <g fill="var(--mute)" stroke="var(--ink)"><circle cx="300" cy="208" r="6"/><circle cx="190" cy="209" r="6"/></g>
+    <g font-size="12" style="fill:var(--mute)"><text x="44" y="130">根元へ</text><text x="44" y="262">根元へ</text><text x="380" y="262">金属の先端</text><text x="230" y="168">側面の受雷部</text></g>
+    <line x1="420" y1="248" x2="420" y2="226" stroke="var(--mute)"/>
+    <line x1="270" y1="172" x2="292" y2="202" stroke="var(--mute)"/>
+    <line x1="480" y1="10" x2="480" y2="280" stroke="var(--line)"/>
+    <text x="500" y="22">側面の受雷部の断面（ねじ込み形の例）</text>
+    <path d="M622,32 L614,46 L626,46 L618,60" fill="none" stroke="var(--cr)" stroke-width="2.5"/>
+    <rect x="500" y="64" width="250" height="30" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.2"/>
+    <rect x="588" y="96" width="74" height="36" fill="var(--mute)" fill-opacity=".45" stroke="var(--ink)"/>
+    <rect x="616" y="70" width="16" height="56" fill="var(--mute)" stroke="var(--ink)"/>
+    <rect x="602" y="64" width="44" height="8" fill="var(--mute)" stroke="var(--ink)"/>
+    <path d="M662,114 L736,160" fill="none" stroke="var(--cr)" stroke-width="2.5"/>
+    <g stroke="var(--mute)"><line x1="648" y1="66" x2="666" y2="50"/><line x1="616" y1="112" x2="560" y2="150"/></g>
+    <g font-size="12"><text x="668" y="50">ボルトの頭</text><text x="508" y="84">外殻（FRP）</text><text x="500" y="166">ねじと台座（翼の中）</text><text x="618" y="184">ダウンコンダクタへ</text></g>
+   </svg>
+   <figcaption>受雷部の形の模式図（大きさの比は正確ではありません）。灰色が金属、赤い線が雷の通り道です。右の断面は、ボルトの頭を表面にそろえ、ねじを翼の中の台座にねじ込む形の例です（出典34 第1欄）。実際の形と数はメーカーと機種で違います。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:18px">
+   <ul class="facts">
+    <li><b>円盤形</b>：表面に金属の円盤を埋め込み、翼を貫いて中の導線につなぐ形です。翼の両面に付けることが多く、2011年の報告は「一般的な」形として扱っています。試験に使われた円盤は直径35 mmでした。<span class="src">出典22 p.230・出典21 p.13・出典20 p.333</span></li>
+    <li><b>先端を金属にする形</b>：先端の部分そのものを金属（アルミなど）で作るか、金属で覆う形です（チップ形・キャップ形）。2 MW級（長さ40 m）のブレードの先端2 mを使った2011年の比較試験では、先端をアルミで作った形が、円盤形や棒形より雷を受け止める性能が高く、受雷部とFRPの境目への1,000クーロンの雷にも耐えました。<span class="src">出典21 p.13–14</span></li>
+    <li><b>ただし差が小さいとする試験も</b>：2008〜2009年の試験では、先端を金属で覆う形は先端に金属の突起を付けた形とほぼ同じ効果でした。実際のブレードにどちらを使うかは、効果・保守の費用・作りやすさから総合的に選ぶべきだとしています。円盤形1個だけでは、縁や表面への放電を防ぎきれないこともありました。<span class="src">出典20 p.338・出典19 付属書C p.56–57</span></li>
+    <li><b>移り変わり</b>：初めのころは先端の近くに受雷部を1つ置き、中の導線で根元へ流す方式でした。長さ20〜30 mまでの翼ではうまく働きましたが、それより長い翼では途中にも受雷部を足すことが提案されました。日本では、2009年の国の技術基準の解釈の改正で受雷部と引き下げ導線による雷保護が求められるようになり、それより前は受雷部を付けないメーカーもありました。<span class="src">出典30 §2.5・出典23 p.355</span></li>
+    <li><b>今の組み合わせの例</b>：先端のアルミの受雷部1個と、翼の途中の受雷部3個（1.5 MW機の42.2 mのブレード）。先端をアルミの塊にし、途中の2か所の表裏にステンレスの受雷部（島根県の風車）。先端のアルミ合金の受雷部と補助の受雷部（国内メーカーの2 MW機・2.7 MW機のブレード）。既にある翼の先端に、後から銅のキャップを付ける製品もあります。<span class="src">出典32 p.3・出典26・出典25 p.265・出典33</span></li>
+   </ul>
+   <ul class="facts">
+    <li><b>先端の材料</b>：アルミ（アルミ合金）の例が多く見つかります。落雷で外れ落ちた先端の受雷部はアルミ製で、重さ4.8 kgと0.5 kgでした。設計で3.7 kgのアルミの塊を先端に使った例もあります。銅の例としては、厚さ2 mmの銅板を先端の形に合わせたキャップがあります。<span class="src">出典21 p.13・出典24 p.261・出典26・出典33</span></li>
+    <li><b>途中の受雷部の材料</b>：ステンレスの例があります（島根県の風車）。<span class="src">出典26</span></li>
+    <li><b>溶けにくさの比べ方</b>：NEDO の試験で、銅タングステン・ステンレス・アルミの電極に電気を流して比べると、どれも運んだ電気の量（電荷量）に比例して溶けて減り、減り方が最も少なかったのは銅タングステンでした。<span class="src">出典19 付属書C p.62</span></li>
+    <li><b>何で減り方が決まるか</b>：受雷部の表面がどれだけ溶けるかは、材料の温まりにくさ・溶けるのに要る熱・使える金属の量で決まります。そのため材料と一緒に大きさや厚みも選びます。熱の伝わりやすい材料で傷みを減らした受雷部も開発されています。<span class="src">出典30 §3.2.1・出典5 p.17・出典7 p.251</span></li>
+    <li><b>試験の例</b>：国内メーカーの新しいアルミ合金の受雷部1個に、最大1,500クーロン・合計10,200クーロンの放電を25回当てても、少し溶けただけで導通は正常でした。<span class="src">出典25 p.267</span></li>
+   </ul>
+  </div>
+  <h3 class="sub" style="margin-top:28px">交換と補修</h3>
+  <div class="two">
+   <ul class="facts">
+    <li><b>受雷部は減っていく部品</b>：雷を受けるたびに金属の表面とまわりの積層が少しずつ削れ、その影響は積み重なります。想定の寿命までもたない受雷部は、保守のときに交換します。重い落雷の後でも、多くの受雷部は現場で交換できる、と書いた論文があります。<span class="src">出典31 p.66・p.69・出典30 §2.4.2</span></li>
+    <li><b>ねじ込み形の側面の受雷部</b>：よく知られた形は、金属ボルトの頭を翼の表面にそろえ、ねじの部分を翼の中の台座にねじ込むものです。台座は接地されていて、雷の電流はねじを通って台座から根元へ流れます。ボルトの頭が雷で傷むと、工具をかける溝が消えて外しにくくなることが多く、先端の受雷部にも同じ問題がある、とされています。<span class="src">出典34 第1欄</span></li>
+    <li><b>交換式の設計</b>：島根県の風車では、途中のステンレスの受雷部を交換式にしています。600クーロンの雷で溶ける量の計算値（2.12 cm³）に対し、交換する部分は10 cm³で、落雷の後に交換して対応する設計です。風車メーカーの補修の案内にも「受雷部の交換」や「ねじ形の受雷部の落雷痕」の項目があります。<span class="src">出典26・出典37</span></li>
+    <li><b>後から付けるキャップの付け方</b>：既にある翼の先端に付ける銅のキャップは、二液性の接着剤で先端に貼り、特殊なボルト2本で翼の中の導線につなぎます。同じボルトで機械的にも固定します。<span class="src">出典33</span></li>
+   </ul>
+   <ul class="facts">
+    <li><b>外れ落ちた事故と取り替え</b>：2013年12月、日本海側の2つの発電所で、雷で先端のキャップ形の受雷部が外れ落ちました。一方は、くさびの効果と、導線へのねじ留めだけで固定していました。2か所とも、ブレードの下面とFRPで一体に成形した新しい受雷部に全数交換し、導線とのつなぎ方を、アークが出たねじ止めから接続端子を使う方式に変えています。国の技術基準の解釈は「容易に脱落しない適切なレセプター」を付けるよう求めています。<span class="src">出典24 p.262–264・出典29 p.23</span></li>
+    <li><b>まわりが傷んだ時の補修</b>：雷で受雷部のまわりが焼けたり穴があいたりした時に、FRPを積み直して直した例があります。島根県の例（2005年、雷が受雷部を貫いて裏側まで焼けた）では、正常なブレードから型を取り、傷んだ部分に当ててFRPの補修材で形を作り、乾かしてからグラインダーで削り、2回塗装しました。冬は10℃以上を保つ必要があり、ヒーターなどを使っています。英国の洋上の例では、傷んだ部分を露出させてバルサの芯材を入れ替え、外側の繊維の層を3層ずつ、合計49層積み直しました。<span class="src">出典27・出典36 p.4・p.10</span></li>
+    <li><b>交換・補修の後の確認</b>：電気がつながっているかを、抵抗を測って確かめます。メーカーが推奨する方法は、数十アンペアの電流を流して出る電圧から抵抗を出すもので、計器をしっかり当てるために受雷部の表面を削る必要があります。島根県の例では、先端からハブまでと、ハブから接地端子箱までの2回に分けて測りました。風力の業界団体の補修訓練の基準も、低い抵抗を測る計器で不良の受雷部を見つけること、計器を正しく当てるために受雷部の表面をきれいにすることを教える内容に含めています。<span class="src">出典28 p.23・出典26・出典35 p.101</span></li>
+    <li><b>交換の目安の数値</b>：何ミリ減ったら交換するか、といった公開の数値の目安は、今回読んだ資料には見つかりませんでした。</li>
+   </ul>
+  </div>
+  <div class="pair">
+   <div class="card"><h3>たとえ</h3><p>車のブレーキパッドに近い考え方です。使うたびに少しずつ減る前提の部品で、点検して減っていれば交換します。</p></div>
+   <div class="card strict"><h3>ただし（正確には）</h3><p>どの受雷部も簡単に外せるわけではありません。ねじ込み形はボルトの頭が傷むと外しにくくなります。受雷部をFRPでブレードと一体に成形する設計もあり、つなぎ方は設計ごとに違います。また、円盤形から先端の金属へ一斉に入れ替わったのではなく、先端の受雷部と途中の受雷部を組み合わせる形が並んで使われています。<span class="src">出典34 第1欄・出典24 p.263・出典32 p.3</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="words" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>用語</h2>
+  <dl class="gl">
+   <dt>ブレード</dt><dd>風車の羽根。普通は3枚。</dd>
+   <dt>ハブ／ナセル</dt><dd>ハブはブレードを取り付ける中心部。ナセルはその後ろの箱で、発電機などが入っている。</dd>
+   <dt>前縁／後縁</dt><dd>翼の断面で、風が最初に当たる丸い縁（前縁）と、風が抜けていく薄い縁（後縁）。</dd>
+   <dt>圧力面／負圧面</dt><dd>翼の表と裏。風を受ける側が圧力面、反対側が負圧面。</dd>
+   <dt>スパーキャップ</dt><dd>外殻の内側にある、長さ方向に繊維をそろえた厚い板。しなりに耐える主役。</dd>
+   <dt>シアウェブ</dt><dd>上下のスパーキャップをつなぐ内部の壁。</dd>
+   <dt>サンドイッチ構造</dt><dd>2枚の薄い板の間に軽い芯材（発泡材・バルサ材）をはさんだ構造。軽くてへこみにくい。</dd>
+   <dt>FRP</dt><dd>繊維強化プラスチック。繊維を樹脂で固めた材料。</dd>
+   <dt>VARTM（真空樹脂含浸）</dt><dd>型に並べた乾いた繊維を袋で覆って真空にし、樹脂を吸い込ませて固める作り方。</dd>
+   <dt>プライドロップ</dt><dd>重ねた繊維の布の一部を途中で終わらせて、厚さを変える所。</dd>
+   <dt>エロージョン</dt><dd>雨粒や砂が当たり続けて、表面が削れる損傷。前縁に多い。</dd>
+   <dt>一方向材（UD）</dt><dd>繊維をすべて長さ方向にそろえた布や板。スパーキャップに使う。</dd>
+   <dt>二軸材・三軸材</dt><dd>繊維を2方向・3方向に並べた布。シアウェブや外皮に使う。</dd>
+   <dt>箱形の桁（ボックススパー）</dt><dd>上下のスパーキャップと2枚のシアウェブでできる、箱の形の骨組み。</dd>
+   <dt>ゲルコート</dt><dd>型の内側に最初に塗り、成形と一緒に表面の被覆にする樹脂の層。表面の被覆全般をこう呼ぶこともある。</dd>
+   <dt>パテ／プライマー</dt><dd>パテは下地の凹みを埋めてならす材料（フィラーとも呼ばれる）。プライマーは、上に塗る層の密着をよくする下塗り。</dd>
+   <dt>前縁保護（LEP）</dt><dd>削れやすい前縁に、型から出した後で塗る保護塗膜や、貼るテープなど。</dd>
+   <dt>受雷部（レセプター）</dt><dd>ブレードの先端や縁に付けた、雷を受けるための金属の部品。表面に埋め込む円盤形、先端そのものを金属にするチップ形・キャップ形、ボルトの頭を表面にそろえるねじ込み形などがある。</dd>
+   <dt>ダウンコンダクタ</dt><dd>受雷部からブレードの根元まで雷の電流を流す導線。引き下げ導線。</dd>
+   <dt>ピッチ軸受／ヨー軸受</dt><dd>ピッチ軸受は、ブレードの角度を変えるための付け根の軸受。ヨー軸受は、ナセルを風の向きへ回すためのタワーの上の軸受。</dd>
+   <dt>スパークギャップ</dt><dd>わずかなすき間をあけて向かい合わせた電極。大きな電流が来ると、すき間を放電で飛び越えて流れる。</dd>
+   <dt>接地極</dt><dd>電流を大地へ流すために地中に埋めた導体。風車では基礎の鉄筋や、タワーのまわりに輪の形に埋めた電極を使う。</dd>
+   <dt>クーロン（C）</dt><dd>電気の量の単位。雷が運ぶ電気の量（電荷量）を表す。</dd>
+  </dl>
+ </div>
+</section>
+
+<section class="band" id="refs">
+ <div class="wrap">
+  <h2>出典</h2>
+  <ol class="refs">
+   <li>Mishnaevsky, L. Jr., Branner, K., Petersen, H.N., Beauson, J., McGugan, M., Sørensen, B.F. (2017). Materials for Wind Turbine Blades: An Overview. <i>Materials</i>, 10(11), 1285. <a href="https://doi.org/10.3390/ma10111285">doi.org/10.3390/ma10111285</a>（CC BY 4.0）</li>
+   <li>Mishnaevsky, L. Jr. (2022). Root Causes and Mechanisms of Failure of Wind Turbine Blades: Overview. <i>Materials</i>, 15(9), 2959. <a href="https://doi.org/10.3390/ma15092959">doi.org/10.3390/ma15092959</a>（CC BY 4.0）</li>
+   <li>Jonkman, J., Butterfield, S., Musial, W., Scott, G. (2009). Definition of a 5-MW Reference Wind Turbine for Offshore System Development. NREL/TP-500-38060. Table 1-1（寸法・回転数・先端速度・制御方式）、Table 2-2（ブレードの長さ・重さ）。<a href="https://docs.nrel.gov/docs/fy09osti/38060.pdf">docs.nrel.gov/docs/fy09osti/38060.pdf</a></li>
+   <li>Mishnaevsky, L. Jr., Hasager, C.B., Bak, C., et al. (2021). Leading edge erosion of wind turbine blades: Understanding, prevention and protection. <i>Renewable Energy</i>, 169, 953–969. <a href="https://doi.org/10.1016/j.renene.2021.01.044">doi.org/10.1016/j.renene.2021.01.044</a></li>
+   <li>新エネルギー・産業技術総合開発機構（NEDO）(2008). 日本型風力発電ガイドライン 落雷対策編 概要版. 頁は印刷頁。<a href="https://www.nedo.go.jp/content/100107250.pdf">nedo.go.jp/content/100107250.pdf</a></li>
+   <li>横山 茂 (2004). 風車ブレードの雷害問題（解説）. 電気学会論文誌B, 124(2), 177–180. <a href="https://www.jstage.jst.go.jp/article/ieejpes/124/2/124_2_177/_pdf/-char/ja">J-STAGE</a></li>
+   <li>山本和男・本庄暢之 (2018). 風力発電設備の耐雷健全性維持技術の最新動向. 電気学会論文誌B, 138(4), 251–254. <a href="https://doi.org/10.1541/ieejpes.138.251">doi.org/10.1541/ieejpes.138.251</a></li>
+   <li>DEHN + SÖHNE (2018). Lightning and surge protection for wind turbines. White Paper WPX023/E/0718（雷保護機器メーカーの技術資料）. <a href="https://www.dehn-international.com/sites/default/files/media/files/lightning-surge-protection-wind-turbines-wpx023-e.pdf">dehn-international.com</a></li>
+   <li>Zhao, J. (2023). On Wind Turbine Main Shaft Bearing Currents. Licentiate thesis, Chalmers University of Technology. <a href="https://research.chalmers.se/publication/539305/file/539305_Fulltext.pdf">research.chalmers.se</a></li>
+   <li>Aerolaminates, UMIST, ICCS/NTUA（発行年の記載なし）. Lightning Protection of Wind Turbines. Publishable Final Report, Contract JOR3-CT95-0052（EU の JOULE III 計画）. <a href="https://cordis.europa.eu/docs/projects/files/JOR/JOR3950052/47698081-6_en.pdf">cordis.europa.eu</a></li>
+   <li>Araneo, R., Celozzi, S. (2016). Transient behavior of wind towers grounding systems under lightning strikes. <i>International Journal of Energy and Environmental Engineering</i>, 7, 235–247. <a href="https://doi.org/10.1007/s40095-015-0196-7">doi.org/10.1007/s40095-015-0196-7</a></li>
+   <li>Resor, B.R. (2013). Definition of a 5MW/61.5m Wind Turbine Blade Reference Model. SAND2013-2569, Sandia National Laboratories. <a href="https://www.osti.gov/biblio/1095962">osti.gov/biblio/1095962</a></li>
+   <li>Bak, C., Zahle, F., Bitsche, R., et al. (2013). Description of the DTU 10 MW Reference Wind Turbine. DTU Wind Energy Report-I-0092. DTU の配布元からは取得できず、表紙の書誌が一致する第三者サイトの写しで確認。<a href="https://windlogisticsgroup.com/onewebmedia/DTU_Wind_Energy_Report-I-0092.pdf">写しの所在</a></li>
+   <li>Gaertner, E., Rinker, J., Sethuraman, L., et al. (2020). Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine. NREL/TP-5000-75698. <a href="https://www.osti.gov/biblio/1603478">osti.gov/biblio/1603478</a></li>
+   <li>Griffin, D.A. (2002). Blade System Design Studies Volume I: Composite Technologies for Large Wind Turbine Blades. SAND2002-1879, Sandia National Laboratories. <a href="https://www.osti.gov/biblio/800994">osti.gov/biblio/800994</a></li>
+   <li>Cortés, E., Sánchez, F., O’Carroll, A., Madramany, B., Hardiman, M., Young, T.M. (2017). On the Material Characterisation of Wind Turbine Blade Coatings: The Effect of Interphase Coating–Laminate Adhesion on Rain Erosion Performance. <i>Materials</i>, 10(10), 1146. <a href="https://doi.org/10.3390/ma10101146">doi.org/10.3390/ma10101146</a>（CC BY 4.0）</li>
+   <li>Keegan, M.H., Nash, D.H., Stack, M.M. (2013). On erosion issues associated with the leading edge of wind turbine blades（総説）. Strathclyde 大学が公開している2013年8月版の原稿で確認（頁は原稿の頁。掲載誌の巻・号は未確認）。<a href="https://strathprints.strath.ac.uk/43836/4/Keegan_MH_et_al_Pure_On_erosion_issues_associated_with_the_leading_edge_of_wind_turbine_blades_Aug_2013.pdf">strathprints.strath.ac.uk</a></li>
+   <li>Peeters, M., Santo, G., Degroote, J., Van Paepegem, W. (2017). The Concept of Segmented Wind Turbine Blades: A Review. <i>Energies</i>, 10(8), 1112. <a href="https://doi.org/10.3390/en10081112">doi.org/10.3390/en10081112</a></li>
+   <li>新エネルギー・産業技術総合開発機構（NEDO）(2008). 日本型風力発電ガイドライン 落雷対策編（本編）. 付属書C. <a href="https://www.nedo.go.jp/content/100107252.pdf">nedo.go.jp/content/100107252.pdf</a></li>
+   <li>新藤孝敏・浅川 聡・三木 恵 (2009). 風車ブレードへの雷撃特性 ―レセプタ配置などの影響の実験的解明―. 電気学会論文誌B, 129(2), 331–339（電力中央研究所）. <a href="https://www.jstage.jst.go.jp/article/ieejpes/129/2/129_2_331/_article/-char/en">J-STAGE</a></li>
+   <li>植田俊明 (2011). 風力発電設備の耐雷性能向上. 中部電力 技術開発ニュース, No.143, 13–14（日本製鋼所との共同研究）. <a href="https://www.chuden.co.jp/resource/seicho_kaihatsu/kaihatsu/kai_library/news/news_2020/news_143_07.pdf">chuden.co.jp</a></li>
+   <li>大西隆登・池田陽紀 (2022). 数値解析に基づく風車ブレードのレセプタ外被雷メカニズムに関する検討. 第44回風力エネルギー利用シンポジウム, 230–233. <a href="https://www.jstage.jst.go.jp/article/jweasympo/44/0/44_230/_pdf/-char/ja">J-STAGE</a></li>
+   <li>本庄暢之 (2019). 2014年～現在までの風車雷関係トピックス. 日本風力エネルギー学会誌, 43(3), 354–359. <a href="https://www.jstage.jst.go.jp/article/jwea/43/3/43_354/_pdf">J-STAGE</a></li>
+   <li>八木照文・本庄暢之・藤田泰宏・武藤厚俊 (2014). 冬季雷によるあわら北潟風力発電所とひびき風力発電所のレセプタ脱落事故について. 第36回風力エネルギー利用シンポジウム, 261–264. <a href="https://www.jstage.jst.go.jp/article/jweasympo/36/0/36_261/_pdf/-char/ja">J-STAGE</a></li>
+   <li>藤田泰宏・武藤厚俊・八木照文・本庄暢之・田中慎一 (2014). 耐雷性に優れたブレードレセプタの開発. 第36回風力エネルギー利用シンポジウム, 265–268. <a href="https://www.jstage.jst.go.jp/article/jweasympo/36/0/36_265/_pdf">J-STAGE</a></li>
+   <li>島根県企業局. 江津高野山風力発電所の雷害対策（掲載年の記載なし・ブレード NR45 の受雷部の仕様と計算）. <a href="https://www.pref.shimane.lg.jp/infra/energy/energy/denki_jigyo/fuuryoku/talisman.html">pref.shimane.lg.jp</a></li>
+   <li>島根県企業局. 平成17年度 隠岐大峯山風車雷害２（補修の記録）. <a href="https://www.pref.shimane.lg.jp/infra/energy/energy/denki_jigyo/fuuryoku/raigai_2.html">pref.shimane.lg.jp</a></li>
+   <li>鹿島直二 (2024). 風車ダウンコンダクタ導通確認手法の開発. 中部電力 技術開発ニュース, No.168, 23–24. <a href="https://www.chuden.co.jp/resource/seicho_kaihatsu/kaihatsu/news/news_168_11.pdf">chuden.co.jp</a></li>
+   <li>経済産業省 産業保安・安全グループ 電力安全課 (2026). 「発電用風力設備の技術基準の解釈」の一部改正案に対する意見公募の結果について（現行の第7条の引用を含む）. <a href="https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000319368">e-gov.go.jp</a></li>
+   <li>Madsen, S.F. (2006). Interaction between electrical discharges and materials for wind turbine blades – particularly related to lightning protection. PhD thesis, Technical University of Denmark. <a href="https://www.cee.elektro.dtu.dk/-/media/centre/cee_el_og_energi/research/projects/phd_projects/99-05/sfm/phd_thesis_soren_find_madsen.pdf">cee.elektro.dtu.dk</a></li>
+   <li>Madsen, S.F. (2011). Verification of Lightning Protection Measures. In: <i>Fundamental and Advanced Topics in Wind Power</i>, IntechOpen（章内の頁）. <a href="https://cdn.intechopen.com/pdfs/16244/InTech-Verification_of_lightning_protection_measures.pdf">intechopen.com</a></li>
+   <li>Yu, W., Guo, Z., Zhang, M., et al. (2019). A Quantitative Evaluation Method for Failure Risk of the Lightning Attachment System on Wind Turbine. IEEE 会議論文（Strathclyde 大学の公開版）. <a href="https://strathprints.strath.ac.uk/67666/1/Yu_etal_API_2019_A_quantitative_evaluation_method_for_failure_risk_of_the_lightning.pdf">strathprints.strath.ac.uk</a></li>
+   <li>Vestas (2016). Lightning Protection（既設の風車向け改良品の案内、03/2016-EN。メーカーの資料）. <a href="https://vestas.com/content/dam/vestas-com/global/en/brochures/vestas-turbineplus/Lightning_Protection.pdf.coredownload.inline.pdf">vestas.com</a></li>
+   <li>Olsen, F.B.（出願人 Global Lightning Protection Services、権利者 Poly Tech A/S）(2019). Receptor for a lightning protection system. 米国特許 US 10,288,044 B2. 第1欄の「発明の背景」（従来の受雷部の説明）だけを使用。<a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10288044">uspto.gov</a></li>
+   <li>Global Wind Organisation (2025). Blade Repair Training Standard, V5（2025年5月2日版）, p.101. <a href="https://online.flippingbook.com/view/985482679/101/">flippingbook.com</a></li>
+   <li>Soraghan, C., Shenton, S. (2018). Repairing Lightning Strike Damage: Executing rope-access blade repairs at a UK offshore wind farm. ORE Catapult, CS-0019. <a href="https://cms.ore.catapult.org.uk/wp-content/uploads/2018/02/Repairing-Lightning-Strike-Damage-CS0019.pdf">ore.catapult.org.uk</a></li>
+   <li>Vestas (2019). Blade Services（補修の案内、03/2019-EN。メーカーの資料）. <a href="https://vestas.com/content/dam/vestas-com/global/en/brochures/parts-and-repair/Blade_Services.pdf.coredownload.inline.pdf">vestas.com</a></li>
+   <li>Englberger, A., Dörnbrack, A., Lundquist, J.K. (2020). Does the rotational direction of a wind turbine impact the wake in a stably stratified atmospheric boundary layer? <i>Wind Energy Science</i>, 5, 1359–1374. §1（p.1360）. <a href="https://doi.org/10.5194/wes-5-1359-2020">doi.org/10.5194/wes-5-1359-2020</a>（CC BY 4.0）</li>
+  </ol>
+  <p class="note">出典5〜18は2026年12月10日に追加しました。特許文書・規格の本文（IEC 61400-24 は目次のみ確認）・検索結果の要約は根拠に使っていません。出典19〜37（受雷部）も同日に追加しました。このうち特許は出典34の1件だけで、従来の受雷部の作りを説明した背景の部分に限って使っています。メーカーの資料（出典33・37）は、製品や補修項目があることの根拠に限って使い、効果の数値は載せていません。</p>
+  <p class="note">各説明の後ろの「出典○ §○」は、根拠にした論文と節です（内容は2026年12月10日に原文で確認）。「たとえ」は理解のための近似で、省いた厳密さを隣の「ただし」で補っています。時速は秒速80 mからの換算（288 km）を丸めた値です。用語の説明は一般的な定義です。</p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+ const mold = (extra) => `<svg viewBox="0 0 200 100" role="img" aria-hidden="true"><path d="M20,30 C40,88 160,88 180,30" fill="none" stroke="var(--mute)" stroke-width="10" stroke-linecap="round"/>${extra}</svg>`;
+ const layers = `<path d="M32,34 C50,78 150,78 168,34" fill="none" stroke="var(--pr)" stroke-width="3"/><path d="M38,36 C54,72 146,72 162,36" fill="none" stroke="var(--pr)" stroke-width="3"/><path d="M44,38 C58,66 142,66 156,38" fill="none" stroke="var(--pr)" stroke-width="3"/>`;
+ const bag = `<path d="M26,30 C48,60 152,60 174,30" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ const steps = [
+  {g:mold(layers)},
+  {g:mold(layers + bag + '<path d="M100,14 L100,2" stroke="var(--ink)" stroke-width="2"/><text x="108" y="13" font-size="13" fill="var(--ink)">真空</text>')},
+  {g:mold('<path d="M30,34 C50,80 150,80 170,34 L162,36 C146,70 54,70 38,36 Z" fill="var(--pr)" fill-opacity=".55"/>' + bag)},
+  {g:mold('<path d="M30,34 C50,80 150,80 170,34 L162,36 C146,70 54,70 38,36 Z" fill="var(--pr)"/><path d="M80,22 q6,-8 0,-16 M100,22 q6,-8 0,-16 M120,22 q6,-8 0,-16" fill="none" stroke="var(--cr)" stroke-width="2"/>')},
+  {g:'<svg viewBox="0 0 200 100" role="img" aria-hidden="true"><path d="M20,52 C20,24 70,14 100,14 C140,14 170,34 186,52 C170,64 140,82 100,84 C70,84 20,78 20,52 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="2"/><rect x="80" y="16" width="6" height="66" fill="var(--pr)"/><rect x="112" y="17" width="6" height="64" fill="var(--pr)"/><circle cx="20" cy="52" r="5" fill="var(--cr)"/><circle cx="186" cy="52" r="5" fill="var(--cr)"/><circle cx="83" cy="18" r="3.5" fill="var(--cr)"/><circle cx="115" cy="19" r="3.5" fill="var(--cr)"/><circle cx="83" cy="80" r="3.5" fill="var(--cr)"/><circle cx="115" cy="79" r="3.5" fill="var(--cr)"/></svg>'},
+  {g:'<svg viewBox="0 0 200 100" role="img" aria-hidden="true"><path d="M12,46 L30,45 C55,28 80,24 100,26 C140,32 170,44 190,48 L190,52 C170,56 140,62 100,68 C80,70 55,66 30,63 L12,62 Z" fill="var(--fill)" stroke="var(--ink)" stroke-width="2"/><circle cx="128" cy="48" r="20" fill="none" stroke="var(--pr)" stroke-width="4"/><path d="M142,62 L160,82" stroke="var(--pr)" stroke-width="6" stroke-linecap="round"/></svg>'}
+ ];
+ const ol = document.getElementById('steps');
+ ol.querySelectorAll('li').forEach((li, i) => { if (steps[i]) li.insertAdjacentHTML('afterbegin', steps[i].g); });
+
+ const lp = document.getElementById('lp');
+ const pts = [[215,34],[215,160],[215,180],[299,180],[299,201],[320,201],[320,212],[320,500],[320,540]];
+ const cum = [0];
+ for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+ const L = cum[cum.length-1];
+ const D = [0, cum[1], cum[2], cum[4], cum[6], cum[7], cum[8]];
+ const gs = [...document.querySelectorAll('#lst > g')];
+ const lis = [...document.querySelectorAll('#lsteps li')];
+ const earth = document.getElementById('earth');
+ const ring = document.getElementById('ring');
+ gs.forEach((g, i) => {
+  const c = g.querySelector('circle');
+  g.insertAdjacentHTML('beforeend', `<text class="num" x="${c.getAttribute('cx')}" y="${+c.getAttribute('cy') + 4}" text-anchor="middle">${i + 1}</text>`);
+ });
+ lp.style.strokeDasharray = L;
+ let cur = -1, raf = 0;
+ const draw = (len, k) => {
+  lp.style.strokeDashoffset = Math.max(0, L - len);
+  gs.forEach((g, i) => g.classList.toggle('on', i === k));
+  lis.forEach((li, i) => li.classList.toggle('on', i === k));
+  const end = k === 6 || k === -1;
+  earth.setAttribute('opacity', end ? '1' : '0');
+  ring.style.stroke = end ? 'var(--cr)' : '';
+ };
+ const set = k => { cancelAnimationFrame(raf); cur = Math.max(0, Math.min(6, k)); draw(D[cur], cur); };
+ const play = () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set(6); return; }
+  cancelAnimationFrame(raf);
+  const t0 = performance.now(), T = 3200;
+  const tick = t => {
+   const f = Math.min(1, (t - t0) / T), len = f * L;
+   let k = 0;
+   for (let i = 0; i < D.length; i++) if (len >= D[i]) k = i;
+   cur = k; draw(len, k);
+   if (f < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+ };
+ draw(L, -1);
+ document.getElementById('lgo').addEventListener('click', play);
+ document.getElementById('lprev').addEventListener('click', () => set(cur <= 0 ? 0 : cur - 1));
+ document.getElementById('lnext').addEventListener('click', () => set(cur < 0 ? 0 : cur + 1));
+ lis.forEach((li, i) => {
+  li.tabIndex = 0;
+  li.addEventListener('click', () => set(i));
+  li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(i); } });
+ });
+}
+</script>
+</body>
+</html>
